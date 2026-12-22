@@ -112,6 +112,7 @@ export default function Landing({
             </div>
           ))}
         </dl>
+        <p className="landing-limits">{t('landing.stepsLimits')}</p>
       </section>
 
       <div className="landing-pale">

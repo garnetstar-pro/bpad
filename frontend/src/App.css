@@ -290,6 +290,13 @@ body {
   margin: 14px 0 4px;
   cursor: pointer;
 }
+.account-row + .account-note { padding: 10px 0 14px; }
+.auth-check-hint {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-dim);
+  margin: 6px 0 4px;
+}
 
 .capture {
   background: var(--surface);

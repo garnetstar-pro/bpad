@@ -8,6 +8,7 @@
 // Session-free on purpose (same split as offlineCache.ts): the caller passes
 // the username and the key, which keeps this testable without a session.
 import { encryptJSON, decryptJSON } from './crypto'
+import { storageFor } from './publicComputer'
 
 export interface Draft {
   content: string
@@ -52,7 +53,7 @@ export async function saveDraft(
   const enc = await encryptJSON(draft, dataKey)
   const stored: StoredDraft = { savedAt: Date.now(), ...enc }
   try {
-    localStorage.setItem(draftKey(username, slot), JSON.stringify(stored))
+    storageFor(username).setItem(draftKey(username, slot), JSON.stringify(stored))
   } catch {
     /* quota / private mode — the draft is best-effort, like the note cache */
   }
@@ -65,7 +66,7 @@ export async function loadDraft(
 ): Promise<Draft | null> {
   let stored: StoredDraft
   try {
-    const raw = localStorage.getItem(draftKey(username, slot))
+    const raw = storageFor(username).getItem(draftKey(username, slot))
     if (!raw) return null
     stored = JSON.parse(raw) as StoredDraft
   } catch {
@@ -83,7 +84,7 @@ export async function loadDraft(
 
 export function clearDraft(username: string, slot: string): void {
   try {
-    localStorage.removeItem(draftKey(username, slot))
+    storageFor(username).removeItem(draftKey(username, slot))
   } catch {
     /* ignore */
   }

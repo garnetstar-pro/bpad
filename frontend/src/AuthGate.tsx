@@ -7,6 +7,8 @@ import { createNote } from './api'
 import { welcomeNoteMarkdown } from './welcomeNote'
 import { uploadWelcomeImage } from './welcomeImage'
 import { useTranslation } from './i18n'
+import { wasPublicComputer } from './publicComputer'
+import PublicComputerCheck from './PublicComputerCheck'
 
 export type Mode = 'login' | 'register' | 'recover'
 
@@ -79,6 +81,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
   const { authenticate } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [publicComputer, setPublicComputer] = useState(wasPublicComputer)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -87,7 +90,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
     setBusy(true)
     setError(null)
     try {
-      await authApi.login(username.trim(), password)
+      await authApi.login(username.trim(), password, publicComputer)
       authenticate(username.trim())
     } catch (err) {
       setError(err instanceof Error ? err.message : t('auth.errLogin'))
@@ -103,6 +106,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
       <form onSubmit={submit}>
         <Field label={t('auth.username')} name="username" autoComplete="username" value={username} onChange={setUsername} autoFocus={canAutofocus()} disabled={busy} />
         <Field label={t('auth.password')} name="password" autoComplete="current-password" type="password" value={password} onChange={setPassword} disabled={busy} />
+        <PublicComputerCheck checked={publicComputer} onChange={setPublicComputer} disabled={busy} />
         <button className="auth-btn" type="submit" disabled={busy || !username || !password}>
           {busy ? t('auth.unlocking') : t('auth.login')}
         </button>
@@ -157,6 +161,7 @@ function RegisterForm({ onMode }: { onMode: (m: Mode) => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [publicComputer, setPublicComputer] = useState(wasPublicComputer)
   const [busy, setBusy] = useState(false)
   const [solving, setSolving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -171,7 +176,7 @@ function RegisterForm({ onMode }: { onMode: (m: Mode) => void }) {
     setError(null)
     try {
       const code = await authApi.register(
-        username.trim(), email.trim(), password, () => setSolving(true),
+        username.trim(), email.trim(), password, publicComputer, () => setSolving(true),
       )
       // Welcome demo note (encrypted, best-effort — must not block
       // registration). Its illustration is uploaded first so the note can
@@ -204,6 +209,7 @@ function RegisterForm({ onMode }: { onMode: (m: Mode) => void }) {
         <Field label={t('auth.email')} name="email" autoComplete="email" type="email" value={email} onChange={setEmail} placeholder={t('auth.emailPlaceholder')} disabled={busy} />
         <Field label={t('auth.password')} name="new-password" autoComplete="new-password" type="password" value={password} onChange={setPassword} placeholder={t('auth.strongPassword')} disabled={busy} />
         <Field label={t('auth.passwordAgain')} name="confirm-password" autoComplete="new-password" type="password" value={confirm} onChange={setConfirm} placeholder={t('auth.repeatPassword')} disabled={busy} />
+        <PublicComputerCheck checked={publicComputer} onChange={setPublicComputer} disabled={busy} />
         <button className="auth-btn" type="submit" disabled={busy || !username || !password}>
           {solving ? t('auth.solvingRobot') : busy ? t('auth.creatingVault') : t('auth.createAccount')}
         </button>
@@ -223,6 +229,7 @@ function RecoverForm({ onMode }: { onMode: (m: Mode) => void }) {
   const [username, setUsername] = useState('')
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
+  const [publicComputer, setPublicComputer] = useState(wasPublicComputer)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -232,7 +239,7 @@ function RecoverForm({ onMode }: { onMode: (m: Mode) => void }) {
     setBusy(true)
     setError(null)
     try {
-      await authApi.recover(username.trim(), code, password)
+      await authApi.recover(username.trim(), code, password, publicComputer)
       authenticate(username.trim())
     } catch (err) {
       setError(err instanceof Error ? err.message : t('auth.errRecover'))
@@ -250,6 +257,7 @@ function RecoverForm({ onMode }: { onMode: (m: Mode) => void }) {
         {/* The recovery code is written down, not stored by a password manager. */}
         <Field label={t('auth.recoveryCode')} name="recovery-code" autoComplete="off" value={code} onChange={setCode} placeholder="XXXX-XXXX-…" disabled={busy} />
         <Field label={t('auth.newPassword')} name="new-password" autoComplete="new-password" type="password" value={password} onChange={setPassword} placeholder={t('auth.newPasswordPlaceholder')} disabled={busy} />
+        <PublicComputerCheck checked={publicComputer} onChange={setPublicComputer} disabled={busy} />
         <button className="auth-btn" type="submit" disabled={busy || !username || !code || !password}>
           {busy ? t('auth.recovering') : t('auth.recoverSubmit')}
         </button>

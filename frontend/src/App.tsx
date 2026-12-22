@@ -11,6 +11,7 @@ import { hasEnrollment, declinedBiometric, isBiometricAvailable } from './biomet
 import { getRememberedUser } from './rememberedUser'
 import { entryScreen } from './coldStart'
 import { isOfflineReadOnly } from './session'
+import { isPublicComputer } from './publicComputer'
 import { getEmailVerified, resendVerification } from './authApi'
 import { getKnownNoteCount } from './api'
 import { verifyBannerMessage } from './verifyStatus'
@@ -101,7 +102,7 @@ function App() {
   // Idle-locked: hide the content behind the lock screen (password re-auth).
   if (locked && username) return <LockScreen username={username} />
 
-  const canOfferBio = bioAvailable && !hasEnrollment()
+  const canOfferBio = bioAvailable && !hasEnrollment() && !isPublicComputer(username)
   const showEnroll =
     !!username && canOfferBio && (forceEnroll || (!declinedBiometric() && !enrollDone))
 
