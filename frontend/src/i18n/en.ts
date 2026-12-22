@@ -252,6 +252,8 @@ export const en = {
       closeBody:
         'That signs you out, and bpad leaves neither your notes nor your username in the browser.',
     },
+    stepsLimits:
+      'bpad can’t protect you from a computer that is infected or records what you type, and it can’t clear the browser’s history or files you download.',
     imagesHeading: 'Paste a screenshot straight into your note',
     imagesBody1:
       'A slide from the lecture, a chart, an error message: take a screenshot, press Ctrl+V (⌘V on a Mac), and it sits in the note next to your text. Photos and other images work too, from the clipboard or the Add image button.',
