@@ -146,6 +146,7 @@ const pages = [
   <li><strong>Zero-knowledge encryption</strong> — everything is encrypted in your browser before reaching the server.</li>
   <li><strong>Biometric unlock</strong> — unlock with a fingerprint or Face ID on supported devices.</li>
   <li><strong>Configurable auto-lock</strong> — the vault locks after inactivity (1, 5, 15, 30, or 60 minutes).</li>
+  <li><strong>Someone else’s computer</strong> — tick “This isn’t my computer” when you log in, and bpad keeps your notes and username out of that browser. It can’t protect you from an infected computer, or clear the browser’s history or files you download.</li>
   <li><strong>Recovery code</strong> — a one-time recovery code lets you recover access if you forget your password.</li>
   <li><strong>Encrypted backup</strong> — download all notes and images as a passphrase-protected ZIP.</li>
 </ul>

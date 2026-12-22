@@ -15,6 +15,7 @@ import {
 import { setSession, getToken } from './session'
 import { cacheAuth, getCachedAuth } from './offlineCache'
 import { solvePow } from './pow'
+import { setPublicComputer } from './publicComputer'
 import { translate } from './i18n'
 import { setSortPref, setAutoLockPref, type SortField } from './preferences'
 import { setMaxImagesPerNote } from './entitlements'
@@ -86,6 +87,7 @@ export async function register(
   username: string,
   email: string,
   password: string,
+  publicComputer: boolean,
   onSolving?: () => void,
 ): Promise<string> {
   const salt = generateSalt()
@@ -127,6 +129,7 @@ export async function register(
 
   const { token, emailVerified: verified } = await res.json()
   emailVerified = verified ?? false
+  setPublicComputer(username, publicComputer)
   cacheAuth(username, { salt: toBase64(salt), wrappedDataKeyPw })
   setSession(token, dataKey, keys.authKey, username)
   return recoveryCode
@@ -149,13 +152,19 @@ export async function verifyEmail(username: string, verifyToken: string): Promis
   emailVerified = true
 }
 
-export async function login(username: string, password: string): Promise<void> {
+// `publicComputer` is undefined when re-entering the password on the lock
+// screen: the choice made at login still holds.
+export async function login(
+  username: string,
+  password: string,
+  publicComputer?: boolean,
+): Promise<void> {
   // Try online first; if the network is unavailable, unlock from the offline cache.
   let saltRes: Response
   try {
     saltRes = await fetch(`${AUTH_URL}/salt?username=${encodeURIComponent(username)}`)
   } catch {
-    return loginOffline(username, password)
+    return loginOffline(username, password, publicComputer)
   }
   if (!saltRes.ok) throw new Error(translate('errors.loginFailed'))
   const { salt } = await saltRes.json()
@@ -168,13 +177,18 @@ export async function login(username: string, password: string): Promise<void> {
   const { token, wrappedDataKeyPw, emailVerified: verified } = await res.json()
   const dataKey = await unwrapDataKey(wrappedDataKeyPw, keys.encKey)
   emailVerified = verified ?? null
+  if (publicComputer !== undefined) setPublicComputer(username, publicComputer)
   cacheAuth(username, { salt, wrappedDataKeyPw }) // store for offline login
   setSession(token, dataKey, keys.authKey, username)
 }
 
 // Offline password login from locally stored auth material (no server call).
 // Token is null → read-only.
-async function loginOffline(username: string, password: string): Promise<void> {
+async function loginOffline(
+  username: string,
+  password: string,
+  publicComputer?: boolean,
+): Promise<void> {
   const material = getCachedAuth(username)
   if (!material) {
     throw new Error(translate('errors.offlineNoUser'))
@@ -186,6 +200,7 @@ async function loginOffline(username: string, password: string): Promise<void> {
   } catch {
     throw new Error(translate('errors.wrongUserOrPass'))
   }
+  if (publicComputer !== undefined) setPublicComputer(username, publicComputer)
   setSession(null, dataKey, keys.authKey, username)
 }
 
@@ -213,6 +228,7 @@ export async function recover(
   username: string,
   recoveryCode: string,
   newPassword: string,
+  publicComputer: boolean,
 ): Promise<void> {
   const matRes = await fetch(
     `${AUTH_URL}/recovery-material?username=${encodeURIComponent(username)}`,
@@ -243,6 +259,7 @@ export async function recover(
   if (!res.ok) throw new Error(translate('errors.recoverFailed'))
 
   const { token } = await res.json()
+  setPublicComputer(username, publicComputer)
   cacheAuth(username, { salt: toBase64(newSalt), wrappedDataKeyPw: newWrappedDataKeyPw })
   setSession(token, dataKey, newKeys.authKey, username)
 }

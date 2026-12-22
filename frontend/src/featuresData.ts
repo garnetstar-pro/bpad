@@ -84,6 +84,10 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
         desc: 'The vault locks itself after a period of inactivity you choose — 1, 5, 15, 30, or 60 minutes — or set it to never. Desktop defaults to 5 minutes; mobile defaults to never.',
       },
       {
+        name: 'Someone else’s computer',
+        desc: 'Tick “This isn’t my computer” when you log in and bpad keeps your notes and username out of that browser. It also locks after 5 minutes at most.',
+      },
+      {
         name: 'Recovery code',
         desc: 'At sign-up you receive a one-time recovery code. If you forget your password, this code is the only way back in — save it somewhere safe.',
       },

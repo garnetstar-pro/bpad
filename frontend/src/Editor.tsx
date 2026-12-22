@@ -21,6 +21,7 @@ import {
   isRestorable,
   type Draft,
 } from './draftStore'
+import { isPublicComputer } from './publicComputer'
 
 // Config: how many rows the textarea grows to with content.
 // Past this limit the height is fixed and a scrollbar appears.
@@ -208,7 +209,9 @@ function Editor({
     const timer = setTimeout(() => {
       if (dirty) {
         void saveDraft(username, key, draftSlot, snapshot).then(() => {
-          unflushed.current = false
+          // On someone else's computer the draft is only in memory, so closing
+          // the tab would still lose it.
+          unflushed.current = isPublicComputer(username)
         })
       } else {
         clearDraft(username, draftSlot)

@@ -8,9 +8,10 @@ import { exportBackup, type ExportProgress } from './backupExport'
 import { archiveFilename, downloadArchive } from './backupFile'
 import { sendFeedback, FEEDBACK_MAX_LENGTH } from './feedbackApi'
 import { UNVERIFIED_NOTE_LIMIT } from './verifyStatus'
-import { getUsername } from './session'
 import { useTranslation, availableLocales, type Locale } from './i18n'
 import { getAutoLockPref, setAutoLockPref } from './preferences'
+import { isPublicComputer, PUBLIC_AUTO_LOCK_MINUTES } from './publicComputer'
+import { getUsername } from './session'
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
@@ -245,6 +246,11 @@ export default function Account() {
                 <option value="60">{t('account.autoLock60')}</option>
               </select>
             </div>
+            {isPublicComputer(getUsername()) && (
+              <div className="account-note">
+                {t('account.autoLockPublic', { minutes: PUBLIC_AUTO_LOCK_MINUTES })}
+              </div>
+            )}
           </div>
         </section>
 

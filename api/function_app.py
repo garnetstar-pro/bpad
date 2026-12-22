@@ -40,10 +40,13 @@ blob_store = get_blob_store()
 
 # In production set ALLOWED_ORIGIN to your own domain; defaults to '*' in dev.
 _ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
-_CORS = {
+_HEADERS = {
     "Access-Control-Allow-Origin": _ALLOWED_ORIGIN,
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Auth-Token",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    # Responses carry usernames and e-mails; a shared computer must not keep
+    # them in the browser's HTTP cache.
+    "Cache-Control": "no-store",
 }
 
 # Best-effort brake against brute-force on sensitive auth endpoints.
@@ -80,7 +83,7 @@ def _rate_limited(req: func.HttpRequest) -> Optional[func.HttpResponse]:
 def _json(payload, status_code: int) -> func.HttpResponse:
     return func.HttpResponse(
         json.dumps(payload), mimetype="application/json",
-        status_code=status_code, headers=_CORS,
+        status_code=status_code, headers=_HEADERS,
     )
 
 
@@ -333,7 +336,7 @@ def change_password(req: func.HttpRequest) -> func.HttpResponse:
     user.auth_hash = auth.hash_verifier(data.newAuthVerifier)
     user.wrapped_data_key_pw = data.newWrappedDataKeyPw
     users_repo.save_user(user)
-    return func.HttpResponse(status_code=204, headers=_CORS)
+    return func.HttpResponse(status_code=204, headers=_HEADERS)
 
 
 @app.route(route="auth/me", methods=["GET"])
@@ -492,7 +495,7 @@ def delete_note(req: func.HttpRequest) -> func.HttpResponse:
     if not notes_repo.delete_note(user, note_id):
         return _error("Note not found", 404)
     images_ops.cascade_delete_note(images_repo, blob_store, user, note_id)
-    return func.HttpResponse(status_code=204, headers=_CORS)
+    return func.HttpResponse(status_code=204, headers=_HEADERS)
 
 
 # ---------------------------------------------------------------- images

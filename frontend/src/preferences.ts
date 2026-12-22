@@ -3,6 +3,7 @@
 // getAccount, written via savePreferences in authApi).
 import { getUsername } from './session'
 import { isTouchPrimary } from './device'
+import { storageFor } from './publicComputer'
 
 export type SortField = 'created' | 'modified'
 
@@ -16,14 +17,14 @@ const NEVER_SENTINEL = '0'
 export function getSortPref(): SortField {
   const u = getUsername()
   if (!u) return 'created'
-  return localStorage.getItem(sortKey(u)) === 'modified' ? 'modified' : 'created'
+  return storageFor(u).getItem(sortKey(u)) === 'modified' ? 'modified' : 'created'
 }
 
 export function setSortPref(field: SortField): void {
   const u = getUsername()
   if (!u) return
   try {
-    localStorage.setItem(sortKey(u), field)
+    storageFor(u).setItem(sortKey(u), field)
   } catch {
     /* quota / private mode – best-effort, mirrors the offline cache */
   }
@@ -45,7 +46,7 @@ export function deviceDefaultAutoLock(): number | null {
 export function getAutoLockPref(): number | null {
   const u = getUsername()
   if (!u) return deviceDefaultAutoLock()
-  const raw = localStorage.getItem(autoLockKey(u))
+  const raw = storageFor(u).getItem(autoLockKey(u))
   if (raw === null) return deviceDefaultAutoLock()
   const n = parseInt(raw, 10)
   if (isNaN(n)) return deviceDefaultAutoLock()
@@ -60,7 +61,7 @@ export function setAutoLockPref(minutes: number | null): void {
   const u = getUsername()
   if (!u) return
   try {
-    localStorage.setItem(autoLockKey(u), minutes === null ? NEVER_SENTINEL : String(minutes))
+    storageFor(u).setItem(autoLockKey(u), minutes === null ? NEVER_SENTINEL : String(minutes))
   } catch {
     /* quota / private mode – best-effort */
   }
