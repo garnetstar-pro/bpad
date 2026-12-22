@@ -53,8 +53,13 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         navigateFallback: '/index.html',
-        // Never cache /api — the app stores its encrypted notes itself.
-        navigateFallbackDenylist: [/^\/api/],
+        // Never cache /api — the app stores its encrypted notes itself. The SEO
+        // pages are static files written after the build, so they must reach the
+        // network instead of being answered with the app shell.
+        navigateFallbackDenylist: [
+          /^\/api/,
+          /^\/(private|encrypted|markdown|developer)-notes\/?$/,
+        ],
       },
     }),
   ],

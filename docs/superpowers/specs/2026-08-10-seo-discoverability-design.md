@@ -42,7 +42,7 @@ The chosen approach is to generate lightweight static HTML files for each public
 - A small Node.js build script (`scripts/generate-seo-pages.js`) generates static HTML files into `dist/` **after** the normal Vite build.
 - Each static file is placed at the route's canonical path: `dist/private-notes/index.html`, etc.
 - These files contain the real product copy, semantic HTML (`h1`/`h2`/`h3`), metadata, canonical, OG, JSON-LD.
-- They also include the Vite JS entry point so the React app still hydrates — the visitor gets the full SPA immediately on load.
+- They do **not** load the app (changed 2026-12-22): React rendered the whole landing page underneath the article. They are self-contained, styled by `scripts/seo-pages.css` to match `Landing.css`, and link to `/`.
 - The Azure SWA fallback (`navigationFallback`) rewrites unknown paths to `/index.html`, but any real file at a path takes precedence, so the static files are served directly.
 
 ---
