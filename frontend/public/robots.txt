@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /private-notes
+Allow: /notepad-with-password
 Allow: /encrypted-notes
 Allow: /markdown-notes
 Allow: /developer-notes

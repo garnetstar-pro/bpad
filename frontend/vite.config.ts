@@ -59,6 +59,7 @@ export default defineConfig({
         navigateFallbackDenylist: [
           /^\/api/,
           /^\/(private|encrypted|markdown|developer)-notes\/?$/,
+          /^\/notepad-with-password\/?$/,
         ],
       },
     }),

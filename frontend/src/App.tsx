@@ -40,7 +40,10 @@ function App() {
   const [verifySend, setVerifySend] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [noteCount, setNoteCount] = useState<number | null>(getKnownNoteCount())
   // null = show the public landing; otherwise the auth form opens in this mode.
-  const [authMode, setAuthMode] = useState<Mode | null>(null)
+  // `/?signup` opens sign-up directly: the static pages link there.
+  const [authMode, setAuthMode] = useState<Mode | null>(() =>
+    new URLSearchParams(window.location.search).has('signup') ? 'register' : null,
+  )
   // Who last unlocked the vault in this browser. Read once on mount; cleared
   // when the user asks to log in as someone else.
   const [remembered, setRemembered] = useState(getRememberedUser)

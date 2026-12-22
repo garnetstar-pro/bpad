@@ -11,6 +11,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://bpad.pro/notepad-with-password</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://bpad.pro/encrypted-notes</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
