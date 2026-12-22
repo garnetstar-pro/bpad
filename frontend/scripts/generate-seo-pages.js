@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const distDir = path.join(__dirname, '..', 'dist')
 
-// Read the Vite-generated index.html to extract asset tags
+// The Vite-generated index.html, which gets extra structured data below.
 let distHtml
 try {
   distHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')
@@ -18,23 +18,27 @@ try {
   process.exit(1)
 }
 
-// Extract all <link rel="stylesheet" ...> tags
-const cssLinks = [...distHtml.matchAll(/<link rel="stylesheet"[^>]*>/g)]
-  .map(m => m[0])
-  .join('\n    ')
+const css = fs.readFileSync(path.join(__dirname, 'seo-pages.css'), 'utf8')
 
-// Extract the <script type="module" ...></script> tag
-const scriptMatch = distHtml.match(/<script type="module"[^>]*src="[^"]*"[^>]*><\/script>/)
-if (!scriptMatch) {
-  console.error('generate-seo-pages: could not find the Vite module script tag in dist/index.html.')
-  process.exit(1)
+// BpadMark.tsx in the lighter blues the landing page uses on its blue band.
+const mark = `<svg width="38" height="38" viewBox="11 16 42 42" aria-hidden="true"><path d="M12 18 L32 23.5 L32 48 L12 42.5 Z" fill="#7ea2ea"/><path d="M52 18 L32 23.5 L32 48 L52 42.5 Z" fill="#5b83d3"/><path d="M27 46 L37 46 L32 55 Z" fill="#22b183"/><path d="M26 30 v-2.4 a6 6 0 0 1 12 0 V30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="23.5" y="30" width="17" height="14" rx="2.6" fill="#fff"/><circle cx="32" cy="36" r="2" fill="#1b8e69"/><rect x="31" y="36.4" width="2" height="5" rx="1" fill="#1b8e69"/></svg>`
+
+// Wrap each <h2> and what follows it in a two-column section.
+function toSections(bodyHtml) {
+  return bodyHtml
+    .split(/(?=<h2>)/)
+    .map((part) => {
+      const end = part.indexOf('</h2>') + '</h2>'.length
+      return `<section>${part.slice(0, end)}<div class="content">${part.slice(end)}</div></section>`
+    })
+    .join('\n')
 }
-const scriptTag = scriptMatch[0]
 
 /**
- * Build a full HTML page from the given parameters.
+ * Build a full, self-contained HTML page. It deliberately does not load the
+ * app: React would render the whole landing page underneath the article.
  */
-function buildPage(title, description, canonical, bodyHtml) {
+function buildPage({ title, description, canonical, h1, bodyHtml, related }) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -82,14 +86,45 @@ function buildPage(title, description, canonical, bodyHtml) {
     }
     </script>
 
-    ${cssLinks}
+    <style>
+${css}</style>
   </head>
   <body>
+    <header class="blue">
+      <div class="wrap">
+        <div class="top">
+          <a class="brand" href="/">${mark}bpad</a>
+          <a href="https://github.com/garnetstar-pro/bpad">Source code</a>
+        </div>
+        <div class="hero">
+          <h1>${h1}</h1>
+          <p>${description}</p>
+          <a class="button" href="/">Open bpad</a>
+        </div>
+      </div>
+    </header>
     <main>
-      ${bodyHtml}
+      <div class="wrap">
+${toSections(bodyHtml)}
+      </div>
     </main>
-    <div id="root"></div>
-    ${scriptTag}
+    <nav class="related" aria-label="Related pages">
+      <div class="wrap">
+        <h2>Read next</h2>
+        <ul>
+${related.map(([href, label]) => `          <li><a href="${href}">${label}</a></li>`).join('\n')}
+        </ul>
+      </div>
+    </nav>
+    <footer>
+      <div class="wrap">
+        <a href="/">bpad.pro</a>
+        <a href="/private-notes">Private notes</a>
+        <a href="/encrypted-notes">Encryption</a>
+        <a href="/markdown-notes">Markdown features</a>
+        <a href="/developer-notes">For developers</a>
+      </div>
+    </footer>
   </body>
 </html>
 `
@@ -102,9 +137,8 @@ const pages = [
     description:
       'bpad keeps your notes private with zero-knowledge encryption. Notes are encrypted in your browser before reaching the server. Nobody — not even us — can read them.',
     canonical: 'https://bpad.pro/private-notes',
-    bodyHtml: `<h1>Private Notes That Only You Can Read</h1>
-
-<h2>Your notes are encrypted before they leave your device</h2>
+    h1: 'Private Notes That Only You Can Read',
+    bodyHtml: `<h2>Your notes are encrypted before they leave your device</h2>
 <p>bpad uses zero-knowledge encryption: your notes and images are encrypted in your browser using AES-256-GCM before they reach the server. The server stores only ciphertext — neither bpad's servers nor anyone operating them can read your content.</p>
 
 <h2>Everything you write stays private</h2>
@@ -117,15 +151,11 @@ const pages = [
 </ul>
 
 <h2>Private Markdown notes, available everywhere</h2>
-<p>bpad works offline and installs as a PWA on your home screen. Your notes are cached locally so you can read them without an internet connection.</p>
-
-<nav aria-label="Related pages">
-  <ul>
-    <li><a href="/encrypted-notes">Encrypted notes: how it works technically</a></li>
-    <li><a href="/markdown-notes">Markdown note-taking features</a></li>
-    <li><a href="/">← Back to bpad.pro</a></li>
-  </ul>
-</nav>`,
+<p>bpad works offline and installs as a PWA on your home screen. Your notes are cached locally so you can read them without an internet connection.</p>`,
+    related: [
+      ['/encrypted-notes', 'Encrypted notes: how it works technically'],
+      ['/markdown-notes', 'Markdown note-taking features'],
+    ],
   },
   {
     slug: 'encrypted-notes',
@@ -133,14 +163,14 @@ const pages = [
     description:
       'bpad uses zero-knowledge encryption — Argon2id key derivation, AES-256-GCM, and HKDF. Your encryption keys never leave your browser. The server stores only ciphertext.',
     canonical: 'https://bpad.pro/encrypted-notes',
-    bodyHtml: `<h1>Zero-Knowledge Encrypted Notes</h1>
-
-<h2>How zero-knowledge encryption works</h2>
+    h1: 'Zero-Knowledge Encrypted Notes',
+    bodyHtml: `<h2>How zero-knowledge encryption works</h2>
 <p>When you create a bpad account, your password is used to derive an encryption key using Argon2id and HKDF directly in your browser. This key never leaves your device. Your notes and images are encrypted with AES-256-GCM before being sent to the server. The server stores only the initialization vector (IV) and ciphertext — never the plaintext or the key.</p>
 
 <h2>What the server can and cannot see</h2>
 <ul>
-  <li><strong>Can see:</strong> your username, an authentication verifier (PBKDF2-hashed, not the password), and encrypted ciphertext.</li>
+  <li><strong>Can see:</strong> your username and e-mail address, an authentication verifier (PBKDF2-hashed, not the password), encrypted ciphertext and its size, when each note was created and last changed, which images belong to which note, and your sort and auto-lock settings.</li>
+  <li><strong>Not encrypted:</strong> messages you send through the in-app feedback form, because they are written for us to read.</li>
   <li><strong>Cannot see:</strong> note content, note titles, image content, tags, or any plaintext you write.</li>
 </ul>
 
@@ -148,15 +178,11 @@ const pages = [
 <p>At account creation, bpad generates a one-time recovery code. If you forget your password, this code allows your browser to re-derive access to your notes and set a new password. Notes are never decrypted on the server during this process.</p>
 
 <h2>Biometric unlock</h2>
-<p>On devices with biometric support (Face ID, Touch ID), bpad uses WebAuthn PRF to unlock your vault with a fingerprint. The biometric never transmits your password — it unwraps a device-stored key that unlocks the vault locally.</p>
-
-<nav aria-label="Related pages">
-  <ul>
-    <li><a href="/private-notes">Private notes overview</a></li>
-    <li><a href="/markdown-notes">Markdown editor and features</a></li>
-    <li><a href="/">← Back to bpad.pro</a></li>
-  </ul>
-</nav>`,
+<p>On devices with biometric support (Face ID, Touch ID), bpad uses WebAuthn PRF to unlock your vault with a fingerprint. The biometric never transmits your password — it unwraps a device-stored key that unlocks the vault locally.</p>`,
+    related: [
+      ['/private-notes', 'Private notes overview'],
+      ['/markdown-notes', 'Markdown editor and features'],
+    ],
   },
   {
     slug: 'markdown-notes',
@@ -164,9 +190,8 @@ const pages = [
     description:
       'bpad is a full-featured Markdown note-taking app: write in Markdown, add images, use tags, search across all your notes, and export encrypted backups. Zero-knowledge encrypted.',
     canonical: 'https://bpad.pro/markdown-notes',
-    bodyHtml: `<h1>Markdown Notes with Images, Tags, and Full-Text Search</h1>
-
-<h2>Write in Markdown</h2>
+    h1: 'Markdown Notes with Images, Tags, and Full-Text Search',
+    bodyHtml: `<h2>Write in Markdown</h2>
 <p>bpad's editor supports the full Markdown syntax: bold, italic, headings, lists, tables, code blocks, and links. Toggle between Write and Preview mode with one click.</p>
 <ul>
   <li><strong>Markdown editor</strong> — write in plain Markdown with full syntax support.</li>
@@ -199,15 +224,11 @@ const pages = [
   <li><strong>Plain backup with readable files</strong> — export without encryption; notes become readable Markdown files.</li>
   <li><strong>Account-free restore</strong> — open any bpad backup without an account.</li>
   <li><strong>Idempotent import</strong> — restoring a backup is safe to run more than once; duplicates are skipped.</li>
-</ul>
-
-<nav aria-label="Related pages">
-  <ul>
-    <li><a href="/encrypted-notes">How encryption works</a></li>
-    <li><a href="/developer-notes">Notes for developers</a></li>
-    <li><a href="/">← Back to bpad.pro</a></li>
-  </ul>
-</nav>`,
+</ul>`,
+    related: [
+      ['/encrypted-notes', 'How encryption works'],
+      ['/developer-notes', 'Notes for developers'],
+    ],
   },
   {
     slug: 'developer-notes',
@@ -215,12 +236,11 @@ const pages = [
     description:
       'bpad is a privacy-first Markdown notebook for developers: code blocks, tables, links, per-note URLs, zero-knowledge encryption, offline support, and encrypted ZIP backups.',
     canonical: 'https://bpad.pro/developer-notes',
-    bodyHtml: `<h1>Encrypted Markdown Notes for Developers</h1>
-
-<h2>Markdown with code blocks</h2>
+    h1: 'Encrypted Markdown Notes for Developers',
+    bodyHtml: `<h2>Markdown with code blocks</h2>
 <p>Write technical notes with fenced code blocks, inline code, tables, checklists, and links. bpad renders full GitHub-Flavoured Markdown.</p>
 <ul>
-  <li>Fenced code blocks (syntax-highlighted in preview)</li>
+  <li>Fenced code blocks</li>
   <li>Tables</li>
   <li>Checklists (<code>- [ ] task</code>)</li>
   <li>Links</li>
@@ -229,7 +249,7 @@ const pages = [
 
 <h2>A note for every task</h2>
 <ul>
-  <li><strong>Per-note URLs</strong> — every note has its own address (/notes/…); bookmark or share it.</li>
+  <li><strong>Per-note URLs</strong> — every note has its own address (/notes/…); bookmark it and jump straight back.</li>
   <li><strong>Save a link in one move</strong> — type bpad.pro/ followed by any URL in the address bar to instantly create a note.</li>
   <li><strong>Tags</strong> — filter by project or topic with one click.</li>
   <li><strong>Smart search</strong> — full-text, ignores diacritics.</li>
@@ -250,15 +270,11 @@ const pages = [
   <li><strong>Encrypted backup</strong> — all notes and images as a passphrase-protected ZIP.</li>
   <li><strong>Plain backup</strong> — notes exported as readable Markdown files.</li>
   <li><strong>Account-free restore</strong> — open any backup without an account.</li>
-</ul>
-
-<nav aria-label="Related pages">
-  <ul>
-    <li><a href="/encrypted-notes">How zero-knowledge encryption works</a></li>
-    <li><a href="/markdown-notes">All Markdown features</a></li>
-    <li><a href="/">← Back to bpad.pro</a></li>
-  </ul>
-</nav>`,
+</ul>`,
+    related: [
+      ['/encrypted-notes', 'How zero-knowledge encryption works'],
+      ['/markdown-notes', 'All Markdown features'],
+    ],
   },
 ]
 
@@ -302,6 +318,6 @@ for (const page of pages) {
   const dir = path.join(distDir, page.slug)
   fs.mkdirSync(dir, { recursive: true })
   const filePath = path.join(dir, 'index.html')
-  fs.writeFileSync(filePath, buildPage(page.title, page.description, page.canonical, page.bodyHtml))
+  fs.writeFileSync(filePath, buildPage(page))
   console.log(`wrote ${filePath}`)
 }
