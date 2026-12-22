@@ -23,6 +23,13 @@ const css = fs.readFileSync(path.join(__dirname, 'seo-pages.css'), 'utf8')
 // BpadMark.tsx in the lighter blues the landing page uses on its blue band.
 const mark = `<svg width="38" height="38" viewBox="11 16 42 42" aria-hidden="true"><path d="M12 18 L32 23.5 L32 48 L12 42.5 Z" fill="#7ea2ea"/><path d="M52 18 L32 23.5 L32 48 L52 42.5 Z" fill="#5b83d3"/><path d="M27 46 L37 46 L32 55 Z" fill="#22b183"/><path d="M26 30 v-2.4 a6 6 0 0 1 12 0 V30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="23.5" y="30" width="17" height="14" rx="2.6" fill="#fff"/><circle cx="32" cy="36" r="2" fill="#1b8e69"/><rect x="31" y="36.4" width="2" height="5" rx="1" fill="#1b8e69"/></svg>`
 
+// The app screenshot the landing page uses; Vite puts a hash in its file name.
+const shotFile = fs.readdirSync(path.join(distDir, 'assets')).find((f) => /^landing-app-.*\.webp$/.test(f))
+if (!shotFile) {
+  console.error('generate-seo-pages: the landing-app screenshot is missing from dist/assets.')
+  process.exit(1)
+}
+
 // Wrap each <h2> and what follows it in a two-column section.
 function toSections(bodyHtml) {
   return bodyHtml
@@ -38,7 +45,7 @@ function toSections(bodyHtml) {
  * Build a full, self-contained HTML page. It deliberately does not load the
  * app: React would render the whole landing page underneath the article.
  */
-function buildPage({ title, description, canonical, h1, bodyHtml, related }) {
+function buildPage({ title, description, canonical, h1, lead, cta, shotAlt, bodyHtml, related }) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -96,10 +103,13 @@ ${css}</style>
           <a class="brand" href="/">${mark}bpad</a>
           <a href="https://github.com/garnetstar-pro/bpad">Source code</a>
         </div>
-        <div class="hero">
-          <h1>${h1}</h1>
-          <p>${description}</p>
-          <a class="button" href="/">Open bpad</a>
+        <div class="hero${shotAlt ? ' with-shot' : ''}">
+          <div>
+            <h1>${h1}</h1>
+            <p>${lead ?? description}</p>
+            <a class="button" href="${cta?.href ?? '/'}">${cta?.label ?? 'Open bpad'}</a>
+          </div>${shotAlt ? `
+          <img src="/assets/${shotFile}" width="2140" height="1485" alt="${shotAlt}" />` : ''}
         </div>
       </div>
     </header>
@@ -120,6 +130,7 @@ ${related.map(([href, label]) => `          <li><a href="${href}">${label}</a></
       <div class="wrap">
         <a href="/">bpad.pro</a>
         <a href="/private-notes">Private notes</a>
+        <a href="/notepad-with-password">Notepad with password</a>
         <a href="/encrypted-notes">Encryption</a>
         <a href="/markdown-notes">Markdown features</a>
         <a href="/developer-notes">For developers</a>
@@ -131,6 +142,52 @@ ${related.map(([href, label]) => `          <li><a href="${href}">${label}</a></
 }
 
 const pages = [
+  {
+    slug: 'notepad-with-password',
+    title: 'Online Notepad with Password, Free and Encrypted | bpad',
+    description:
+      'A free online notepad protected by your password. Notes and images are encrypted in your browser, so not even we can read them. Nothing to install.',
+    canonical: 'https://bpad.pro/notepad-with-password',
+    h1: 'Online notepad with a password',
+    lead: 'Write in your browser and lock it with a password. Your notes are encrypted before they are sent, so we can’t read them either.',
+    cta: { href: '/?signup', label: 'Create a free notepad' },
+    shotAlt: 'bpad with a list of notes on the left and an open note with a checklist and a diagram on the right',
+    bodyHtml: `<h2>The password does more than hide the page</h2>
+<p>Your password is turned into a key in your browser, and that key locks and unlocks your notes. What reaches our server is already encrypted, and the password itself is never sent.</p>
+<p>So a copy of our database would not reveal what you wrote. A weak password could still be guessed, so pick a long one.</p>
+
+<h2>Start in three steps</h2>
+<ol>
+  <li><strong>Choose a username and a password.</strong> You also enter an e-mail address. You can write your first 10 notes before you verify it.</li>
+  <li><strong>Save your recovery code.</strong> It is shown only once.</li>
+  <li><strong>Write.</strong> Log in from any computer or phone with a modern browser and your notes are there.</li>
+</ol>
+
+<h2>More than plain text</h2>
+<ul>
+  <li><strong>Screenshots and pictures</strong> — paste them straight into a note. They are encrypted too.</li>
+  <li><strong>Lists, headings and tables</strong> — written in Markdown, or just type plain text.</li>
+  <li><strong>Search and tags</strong> — find a note by any word in it.</li>
+  <li><strong>Automatic lock</strong> — bpad can lock itself when you step away.</li>
+  <li><strong>Backup</strong> — download everything as one file, encrypted or readable.</li>
+</ul>
+
+<h2>Good to know before you start</h2>
+<h3>Is there a separate password for each note?</h3>
+<p>No. One password opens your whole notepad.</p>
+<h3>What if I forget the password?</h3>
+<p>Use your recovery code to set a new one. If you lose both, nobody can open your notes, including us. A backup you can still open is the only other way back.</p>
+<h3>Can I use it without an account?</h3>
+<p>No. The account is what lets you open the same notes on another computer.</p>
+<h3>Is it safe on a shared computer?</h3>
+<p>Tick “This isn’t my computer” when you log in, and bpad keeps your notes and username out of that browser. It can’t protect you from a computer that is infected or records what you type.</p>
+<h3>Has the encryption been audited?</h3>
+<p>Not by an outside firm. The <a href="https://github.com/garnetstar-pro/bpad">source code is public</a>, so anyone can check how it works.</p>`,
+    related: [
+      ['/encrypted-notes', 'How the encryption works, in detail'],
+      ['/private-notes', 'What bpad does to keep notes private'],
+    ],
+  },
   {
     slug: 'private-notes',
     title: 'Private Notes That Only You Can Read | bpad',
