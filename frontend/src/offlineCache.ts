@@ -1,7 +1,9 @@
-// Local cache for offline reading (localStorage, per user). Stores ONLY the
+// Local cache for offline reading (localStorage, per user; memory only on
+// someone else's computer, see publicComputer.ts). Stores ONLY the
 // notes' ciphertext + public auth material (salt, wrapped dataKey) – never
 // plaintext or the password. Best-effort (quota errors are ignored).
 import type { Encrypted } from './crypto'
+import { storageFor } from './publicComputer'
 
 export interface EncryptedNote {
   id: string
@@ -20,29 +22,29 @@ export interface OfflineAuth {
 const notesKey = (u: string) => `bpad.cache.notes.${u}`
 const authKey = (u: string) => `bpad.cache.auth.${u}`
 
-function readJson<T>(key: string): T | null {
+function readJson<T>(username: string, key: string): T | null {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = storageFor(username).getItem(key)
     return raw ? (JSON.parse(raw) as T) : null
   } catch {
     return null
   }
 }
 
-function writeJson(key: string, value: unknown): void {
+function writeJson(username: string, key: string, value: unknown): void {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    storageFor(username).setItem(key, JSON.stringify(value))
   } catch {
     /* quota / private mode – the offline cache is best-effort */
   }
 }
 
 export function cacheNotes(username: string, notes: EncryptedNote[]): void {
-  writeJson(notesKey(username), notes)
+  writeJson(username, notesKey(username), notes)
 }
 
 export function getCachedNotes(username: string): EncryptedNote[] | null {
-  return readJson<EncryptedNote[]>(notesKey(username))
+  return readJson<EncryptedNote[]>(username, notesKey(username))
 }
 
 // Keep the cache in sync with writes (so offline reading shows the current state).
@@ -60,9 +62,9 @@ export function removeCachedNote(username: string, id: string): void {
 }
 
 export function cacheAuth(username: string, auth: OfflineAuth): void {
-  writeJson(authKey(username), auth)
+  writeJson(username, authKey(username), auth)
 }
 
 export function getCachedAuth(username: string): OfflineAuth | null {
-  return readJson<OfflineAuth>(authKey(username))
+  return readJson<OfflineAuth>(username, authKey(username))
 }

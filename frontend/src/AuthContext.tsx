@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { clearSession } from './session'
 import { rememberUser, forgetRememberedUser } from './rememberedUser'
 import { getAutoLockPref } from './preferences'
+import { clearPublicData, limitAutoLock } from './publicComputer'
 
 interface AuthState {
   username: string | null
@@ -46,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // tab after the timeout locks too.
   useEffect(() => {
     if (username === null || locked) return
-    const autoLockMinutes = getAutoLockPref()
+    const autoLockMinutes = limitAutoLock(username, getAutoLockPref())
     if (autoLockMinutes === null) return  // "never" — don't install the timer
     const timeoutMs = autoLockMinutes * 60_000
 
@@ -100,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // expired token (bpad:unauthorized, above) deliberately does not.
       forgetRememberedUser()
       clearSession()
+      if (username) clearPublicData(username)
       setLocked(false)
       setUsername(null)
     },

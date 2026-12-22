@@ -6,9 +6,12 @@
 // The username only: never a token or a key, which stay in memory by design.
 // This reveals no more than the per-user keys preferences.ts and offlineCache.ts
 // already write (`bpad.pref.sort.<username>`).
+import { isPublicComputer } from './publicComputer'
+
 const KEY = 'bpad.lastUser'
 
 export function rememberUser(username: string): void {
+  if (isPublicComputer(username)) return
   try {
     localStorage.setItem(KEY, username)
   } catch {

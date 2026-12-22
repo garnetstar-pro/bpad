@@ -92,6 +92,9 @@ export const en = {
     solvingRobot: 'verifying you’re not a robot…',
     forgotPassword: 'Forgot password?',
     toRegister: 'Create account →',
+    publicComputer: 'This isn’t my computer',
+    publicComputerHint:
+      'bpad won’t keep your username or notes in this browser. Reloading or closing the tab signs you out. If the browser offers to save your password, decline.',
     backToLogin: '← Back to login',
     loginHint: 'The key is derived in your browser and lives only in memory. Closing the tab logs you out.',
     registerHint: 'The password can’t be recovered from the server. After signup you get a recovery code — save it.',
@@ -147,6 +150,8 @@ export const en = {
     autoLock15: '15 minutes',
     autoLock30: '30 minutes',
     autoLock60: '1 hour',
+    autoLockPublic:
+      'You said this isn’t your computer, so here bpad locks after {minutes} minutes at most.',
     feedbackTitle: 'feedback',
     feedbackIntro: 'Found a bug, or missing something? Tell me.',
     feedbackNotEncrypted: 'Unlike your notes, this message isn’t encrypted — I need to be able to read it.',
@@ -239,12 +244,13 @@ export const en = {
     stepsHeading: 'Use a computer that isn’t yours',
     steps: {
       openTitle: 'Open bpad.pro and log in',
-      openBody: 'At school, in the library or on a friend’s laptop. There is nothing to install.',
+      openBody:
+        'At school, in the library or on a friend’s laptop. Tick “This isn’t my computer” as you log in.',
       writeTitle: 'Write, and save',
       writeBody: 'Saved notes are waiting on your other computers and your phone.',
       closeTitle: 'Close the tab',
       closeBody:
-        'That signs you out. Only an encrypted copy stays in the browser, and it can’t be read without your password.',
+        'That signs you out, and bpad leaves neither your notes nor your username in the browser.',
     },
     imagesHeading: 'Paste a screenshot straight into your note',
     imagesBody1:
