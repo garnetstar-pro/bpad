@@ -6,11 +6,13 @@ export const en = {
     cancel: 'Cancel',
     back: '← back',
     logOut: 'log out',
+    help: 'help',
     loading: 'loading…',
     untitled: '(untitled)',
   },
   editor: {
-    saveHint: 'ctrl+enter or click “{label}”',
+    saveHint: 'or click “{label}”',
+    cancelHint: 'cancel',
     saving: 'saving…',
     title: 'title',
     titlePlaceholder: 'derived from the markdown when left empty',
@@ -24,6 +26,9 @@ export const en = {
     imageUploading: 'uploading image…',
     imageTooLarge: 'that image is too large (max 10 MB)',
     imageFailed: 'image upload failed, try again',
+    imageLimit: 'a note can hold at most {limit} images',
+    draftRestored: 'Restored what you were writing.',
+    draftDiscard: 'discard',
   },
   images: {
     loading: 'loading image…',
@@ -55,9 +60,10 @@ export const en = {
     delete: 'Delete',
     copyWa: 'Copy for WhatsApp',
     copied: 'Copied ✓',
-    deleting: 'deleting…',
-    deleteConfirm: 'Delete this note?',
-    deleteFailed: 'Delete failed. Try again.',
+    // Deleting is deferred behind an undo window (pendingDelete.ts), so there
+    // is no confirm dialog and no in-flight "deleting…" state any more.
+    deletedToast: 'Deleted “{title}”',
+    undo: 'Undo',
     notFound: 'Note not found',
     back: '← back to list',
     selectPrompt: 'Select a note to read it here.',
@@ -65,7 +71,7 @@ export const en = {
     metaUpdated: 'Updated {date}',
   },
   footer: {
-    features: 'Features',
+    features: 'What bpad can do',
     tagline: 'End-to-end encrypted.',
     copyright: '© 2026 bpad',
   },
@@ -118,6 +124,8 @@ export const en = {
   },
   account: {
     title: 'Account',
+    sectionProfile: 'profile',
+    sectionPreferences: 'preferences',
     username: 'username',
     email: 'e-mail',
     notes: 'notes',
@@ -131,8 +139,14 @@ export const en = {
     sending: 'Sending…',
     sent: 'Sent ✓',
     sendFailed: 'Failed, try again',
-    whatCanDo: 'What bpad can do →',
     language: 'language',
+    autoLock: 'Auto-lock',
+    autoLockNever: 'Never',
+    autoLock1: '1 minute',
+    autoLock5: '5 minutes',
+    autoLock15: '15 minutes',
+    autoLock30: '30 minutes',
+    autoLock60: '1 hour',
     feedbackTitle: 'feedback',
     feedbackIntro: 'Found a bug, or missing something? Tell me.',
     feedbackNotEncrypted: 'Unlike your notes, this message isn’t encrypted — I need to be able to read it.',
@@ -193,6 +207,7 @@ export const en = {
   },
   features: {
     title: 'What bpad can do',
+    intro: 'A full list of everything bpad supports — from writing to security to keeping your data truly yours.',
   },
   tags: {
     placeholder: 'add a tag…',
@@ -201,15 +216,88 @@ export const en = {
     overLimit: '{count} tags on your account — free accounts get {limit}. Premium will lift this.',
   },
   landing: {
-    tagline: 'An encrypted notebook only you can read.',
-    intro: 'Notes are encrypted in your browser — the server never sees them, and neither do we.',
-    getStarted: 'Create account',
+    navFit: 'Is it for me?',
+    navSource: 'Source code',
     login: 'Log in',
-    featuresHeading: 'What you get',
-    privacyHeading: 'Private by design',
-    privacyBody:
-      'Your password and keys never leave the browser. Without your password and recovery code, no one — not even us — can read your notes.',
-    footer: 'bpad · encrypted notebook',
+    h1: 'Your notes on any computer, readable only by you',
+    intro:
+      'bpad is a private Markdown notebook that opens in any modern browser. Take notes in a lecture, find them at the library or at home. They are encrypted before they are sent, so even we can’t read them.',
+    getStarted: 'Create a free account',
+    heroNote: 'Open source. Nothing to install.',
+    compareYou: 'What you see',
+    compareServer: 'What our server stores',
+    compareLabel: 'Compare the readable note with what the server stores',
+    compareCaption:
+      'Drag to compare. A sample note, and the real ciphertext bpad produced for it and its screenshot.',
+    sampleTitle: 'Biology, lecture 4',
+    sampleText: 'Photosynthesis.',
+    sampleStrong: 'This will be on the exam.',
+    sampleDone: 'Read chapter 8',
+    sampleTodo1: 'Learn both stages',
+    sampleTodo2: 'Ask about the Calvin cycle',
+    sampleImageAlt: 'Pasted screenshot of a lecture slide showing the two stages of photosynthesis',
+    stepsHeading: 'Use a computer that isn’t yours',
+    steps: {
+      openTitle: 'Open bpad.pro and log in',
+      openBody: 'At school, in the library or on a friend’s laptop. There is nothing to install.',
+      writeTitle: 'Write, and save',
+      writeBody: 'Saved notes are waiting on your other computers and your phone.',
+      closeTitle: 'Close the tab',
+      closeBody:
+        'That signs you out. Only an encrypted copy stays in the browser, and it can’t be read without your password.',
+    },
+    imagesHeading: 'Paste a screenshot straight into your note',
+    imagesBody1:
+      'A slide from the lecture, a chart, an error message: take a screenshot, press Ctrl+V (⌘V on a Mac), and it sits in the note next to your text. Photos and other images work too, from the clipboard or the Add image button.',
+    imagesBody2:
+      'Pictures are encrypted just like the text. Click one to see it full-screen. A note holds up to 10.',
+    imagesAlt: 'A bpad note called Kitchen shelf with a hand-drawn sketch and its measurements',
+    listHeading: 'Everything in one list, found in seconds',
+    listBody:
+      'Tag notes, filter by tag and search the full text. A picture icon shows which notes hold images.',
+    listAlt:
+      'bpad on a desktop: a list of notes with tags on the left, an open note with an embedded screenshot on the right',
+    linkHeading: 'Save a link right from the address bar',
+    linkBody:
+      'Put bpad.pro/ in front of the address you’re on and press Enter. The link becomes a new note. No browser extension needed.',
+    safetyHeading: 'Your notes stay yours, even if something goes wrong',
+    safety: {
+      passwordTitle: 'Forgot your password?',
+      passwordBody:
+        'The recovery code you get at sign-up lets you set a new one. Keep it safe: we can’t reset your password for you.',
+      codeTitle: 'Lost the code as well?',
+      codeBody: 'A backup file you saved earlier opens at bpad.pro/restore, with no account.',
+      leaveTitle: 'Want to leave?',
+      leaveBody:
+        'Export everything as ordinary Markdown files and images. Any text editor can open the notes.',
+      offlineTitle: 'No signal?',
+      offlineBody:
+        'Read your notes offline, on a computer or a phone. Writing needs a connection.',
+    },
+    fitHeading: 'Is bpad for you?',
+    fitYes: 'A good fit if you',
+    fitStudy: 'study, and take notes on whichever computer is free',
+    fitSwitch: 'switch between computers at work and at home',
+    fitPrivate: 'keep notes you wouldn’t want a provider to read',
+    fitMarkdown: 'like Markdown, or are happy to type # for a heading',
+    fitNo: 'Choose something else if you',
+    noFitShare: 'share notes or edit them with other people',
+    noFitOffline: 'need to write while offline',
+    noFitFiles: 'want your notes as files in a folder on your disk',
+    noFitHandwriting: 'write by hand with a stylus, or need typeset equations',
+    trustHeading: 'Don’t take our word for the encryption',
+    trustSource: 'The whole app is open source under AGPL-3.0, so anyone can check how it works.',
+    trustSourceLink: 'Read the source code on GitHub',
+    trustServer:
+      'We can’t read your notes, titles, tags or pictures. We do see your username, your e-mail and when each note was saved.',
+    trustServerLink: 'See the full list and how the encryption works',
+    endHeading: 'Write your first note',
+    endBody: 'Free. 10 notes to start, no note limit once you verify your e-mail.',
+    footerLabel: 'Learn more about bpad',
+    seoPrivate: 'Private notes',
+    seoEncrypted: 'Encryption',
+    seoMarkdown: 'Markdown features',
+    seoDev: 'For developers',
   },
   offline: {
     banner: 'Offline · read-only — changes can’t be saved',
@@ -238,6 +326,19 @@ export const en = {
     saving: 'saving link…',
     failed: 'Saving the link failed',
     home: '← home',
+  },
+  share: {
+    saving: 'saving what you shared…',
+    failed: 'Saving the shared item failed',
+  },
+  shortcuts: {
+    title: 'Keyboard shortcuts',
+    new: 'Start a new note',
+    search: 'Jump to search',
+    close: 'Close the editor, or clear the search',
+    help: 'Open this page',
+    save: 'Save the note you are writing',
+    note: 'Shortcuts stand down while you are typing, so the keys still type. Escape always works.',
   },
   lock: {
     title: 'locked',
@@ -316,19 +417,18 @@ export const en = {
     md: `# 👋 Welcome to bpad
 
 This is your first note — edit or delete it freely. **bpad** is an encrypted notebook: only you see the content; the server never does.
-
-## Try it
-- **Markdown** — the first \`# …\` heading becomes the note title. Toggle **Preview** above.
+{image}
+## Try it out
+- **Markdown** — write using standard Markdown syntax. Toggle **Preview** to see it rendered.
+- **Auto-title** — the first \`# …\` heading becomes the note title automatically.
 - **Quick save** — \`Ctrl+Enter\` (Mac \`Cmd+Enter\`) saves from anywhere in the editor.
-- **Search** — above the list; ignores diacritics (\`clanek\` finds "Článek").
-- **Links** open in a new tab: [bpad.pro](https://bpad.pro)
-- **Checklist**:
-  - [x] Create an account
-  - [ ] Save your recovery code
-  - [ ] Install bpad as an app
+- **Tags** — add short tags to notes and filter the list by them with one click.
+- **Images** — paste an image from your clipboard or click **Add image**. Click any image to zoom in.
+- **Search** — above the note list; ignores diacritics (\`clanek\` finds "Článek").
+- **Sort** — switch between sorting by creation date or last modified.
 
 ## Markdown quick guide
-Write plain text, or sprinkle in a little Markdown. Toggle **Preview** to see it rendered.
+Write plain text, or sprinkle in Markdown. Toggle **Preview** to see it rendered.
 
 | You type | You get |
 | --- | --- |
@@ -349,14 +449,32 @@ Type \`{host}/\` in the address bar and a full URL right after it:
 
 \`{host}/https://example.com\`
 
-…and it becomes a new note.
+…and it instantly becomes a new note.
 
-## Privacy
-- Your password and keys **never leave the browser**. Without your password and recovery code, no one — not even us — can read the content.
-- Turn on **biometric unlock** if your device supports it.
-- Works **offline** (reading) and installs as an app.
+## Security & your data
+- Your password and keys **never leave the browser**. Without your password and recovery code, no one — not even us — can read your notes.
+- **Biometric unlock** — enable it in Account settings if your device supports it.
+- **Auto-lock** — the vault locks itself after inactivity (configurable in Account).
+- **Recovery code** — generated at sign-up, shown once. Save it.
+- **Backup** — download all notes and images as a ZIP from Account. Keep it on a USB stick.
+- **Works offline** and installs as an app (PWA) from your browser menu.
 
-Find the full feature list in **Account → What bpad can do**.
+See the full feature list in **Account → What bpad can do**.
+
+## Getting started checklist
+- [x] Create an account
+- [ ] Save your recovery code
+- [ ] Verify your e-mail (removes the note limit)
+- [ ] Install bpad as an app
+`,
+    // Dropped into welcome.md at {image} once the illustration has been
+    // uploaded to the new account. Omitted entirely if that upload fails.
+    imageBlock: `
+## What the server sees
+
+![Your note as you wrote it on the left; the ciphertext the server stores on the right](bpad-img:{id})
+
+Your notes are encrypted before they ever leave this device. Click the picture to open it full-screen — every image you add works the same way.
 `,
   },
 } as const

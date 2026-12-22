@@ -28,6 +28,7 @@ _VERIFY_TTL = timedelta(hours=24)
 _UNVERIFIED_NOTE_LIMIT = 10  # unverified accounts may have at most this many notes
 _VERIFIED_NOTE_LIMIT = 1000  # hard per-account ceiling (bounds Cosmos storage/RU)
 _PENDING_IMAGE_TTL = timedelta(hours=24)  # lazy GC horizon for unclaimed image uploads
+_DEFAULT_MAX_IMAGES_PER_NOTE = 10  # fallback when the user record can't be read
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
@@ -61,7 +62,13 @@ _image_limiter = RateLimiter(max_calls=60, window_seconds=600)
 
 
 def _client_ip(req: func.HttpRequest) -> str:
-    return req.headers.get("X-Forwarded-For", "").split(",")[0].strip() or "unknown"
+    # Azure SWA/Functions appends the verified client IP as the RIGHTMOST hop in
+    # X-Forwarded-For; left-side values are client-supplied and must not be trusted.
+    # Taking the first (leftmost) value would allow any client to spoof their IP
+    # and bypass rate limiting entirely.
+    header = req.headers.get("X-Forwarded-For", "")
+    parts = [p.strip() for p in header.split(",") if p.strip()]
+    return parts[-1] if parts else "unknown"
 
 
 def _rate_limited(req: func.HttpRequest) -> Optional[func.HttpResponse]:
@@ -227,7 +234,8 @@ def verify_email(req: func.HttpRequest) -> func.HttpResponse:
 
     user = users_repo.get_user(data.username)
     if user is None:
-        return _error("Invalid link", 400)
+        # Do not reveal whether the username exists (anti-enumeration).
+        return _error("The link is invalid or expired", 400)
     if user.email_verified:
         return _json({"verified": True}, 200)
     if (
@@ -270,9 +278,12 @@ def recovery_material(req: func.HttpRequest) -> func.HttpResponse:
     limited = _rate_limited(req)
     if limited:
         return limited
-    user = users_repo.get_user(req.params.get("username", ""))
+    username = req.params.get("username", "")
+    user = users_repo.get_user(username)
     if user is None:
-        return _error("User not found", 404)
+        # Return a deterministic decoy so the caller cannot distinguish a missing
+        # account from an existing one (anti-enumeration, same pattern as auth/salt).
+        return _json(auth.decoy_recovery_material(username), 200)
     return _json(
         {"recoverySalt": user.recovery_salt,
          "wrappedDataKeyRec": user.wrapped_data_key_rec.model_dump()},
@@ -340,6 +351,8 @@ def me(req: func.HttpRequest) -> func.HttpResponse:
             "emailVerified": user.email_verified,
             "createdAt": user.created_at.isoformat() if user.created_at else None,
             "sortBy": user.sort_by,
+            "maxImagesPerNote": user.max_images_per_note,
+            "autoLockMinutes": user.auto_lock_minutes,
         },
         200,
     )
@@ -358,8 +371,10 @@ def update_preferences(req: func.HttpRequest) -> func.HttpResponse:
     if user is None:
         return _error("User not found", 404)
     user.sort_by = data.sortBy
+    if data.autoLockMinutes is not None:
+        user.auto_lock_minutes = data.autoLockMinutes
     users_repo.save_user(user)
-    return _json({"sortBy": user.sort_by}, 200)
+    return _json({"sortBy": user.sort_by, "autoLockMinutes": user.auto_lock_minutes}, 200)
 
 
 def _note_limit_hit(count: int, verified: bool) -> Optional[str]:
@@ -369,6 +384,16 @@ def _note_limit_hit(count: int, verified: bool) -> Optional[str]:
     if count >= _VERIFIED_NOTE_LIMIT:
         return "hard"
     return None
+
+
+def _image_limit(user: Optional[User]) -> int:
+    """The user's images-per-note quota; hand-edited in Cosmos, never via the API."""
+    return user.max_images_per_note if user else _DEFAULT_MAX_IMAGES_PER_NOTE
+
+
+def _image_limit_exceeded(image_ids, limit: int) -> bool:
+    """Distinct ids: the same picture used repeatedly in one note counts once."""
+    return len(set(image_ids)) > limit
 
 
 # ---------------------------------------------------------------- notes
@@ -404,6 +429,10 @@ def create_note(req: func.HttpRequest) -> func.HttpResponse:
         )
     if hit == "hard":
         return _error("Note limit reached", 403)
+
+    limit = _image_limit(account)
+    if _image_limit_exceeded(data.image_ids, limit):
+        return _error(f"A note can hold at most {limit} images.", 403)
 
     note = Note(
         user_id=user,
@@ -441,6 +470,10 @@ def update_note(req: func.HttpRequest) -> func.HttpResponse:
         data = NoteCreate(**req.get_json())
     except Exception as e:
         return _error(f"Invalid data: {str(e)}", 400)
+
+    limit = _image_limit(users_repo.get_user(user))
+    if _image_limit_exceeded(data.image_ids, limit):
+        return _error(f"A note can hold at most {limit} images.", 403)
 
     note.iv = data.iv
     note.ct = data.ct

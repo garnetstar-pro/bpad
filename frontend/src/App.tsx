@@ -15,12 +15,15 @@ import { getEmailVerified, resendVerification } from './authApi'
 import { getKnownNoteCount } from './api'
 import { verifyBannerMessage } from './verifyStatus'
 import BpadMark from './BpadMark'
+import AppFooter from './AppFooter'
 import NotesLayout from './NotesLayout'
 import DetailPlaceholder from './DetailPlaceholder'
 import NoteDetail from './NoteDetail'
 import Account from './Account'
 import Features from './Features'
 import Capture from './Capture'
+import ShareTarget from './ShareTarget'
+import KeyboardShortcuts from './KeyboardShortcuts'
 import Restore from './Restore'
 import LockScreen from './LockScreen'
 import './App.css'
@@ -104,6 +107,7 @@ function App() {
 
   return (
     <div className="app">
+      <KeyboardShortcuts />
       <header className="app-header">
         <Link to="/" className="app-brand">
           <BpadMark size={40} />
@@ -114,6 +118,7 @@ function App() {
         </Link>
         <div className="app-meta">
           <Link to="/account" className="app-user-link">{username}</Link>
+          <Link to="/features" className="logout-link">{t('common.help')}</Link>
           {canOfferBio && (
             <button
               className="logout-link"
@@ -168,9 +173,15 @@ function App() {
         </Route>
         <Route path="/account" element={<Account />} />
         <Route path="/features" element={<Features />} />
+        {/* Android share sheet target (manifest share_target). Must be listed
+            before the catch-all would swallow it — Capture only understands a
+            URL in the path, not a share payload in the query. */}
+        <Route path="/share" element={<ShareTarget />} />
         {/* Catch-all: captures dev.bpad.pro/https://… or falls back home */}
         <Route path="*" element={<Capture />} />
       </Routes>
+
+      <AppFooter />
 
       {showEnroll && username && (
         <BiometricEnrollPrompt

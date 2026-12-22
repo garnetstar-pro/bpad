@@ -1,0 +1,70 @@
+/* Styles for the static SEO pages, inlined by generate-seo-pages.js. The look
+   mirrors src/Landing.css — change the palette in both places. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #0e1524;
+  color: #142038;
+  font: 17px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.blue { background: #274b90; color: #fff; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #f2c14e; outline-offset: 3px; }
+h1, h2 { font-weight: 800; text-wrap: balance; }
+h1 { font-size: clamp(36px, 4.6vw, 56px); line-height: 1.05; letter-spacing: -0.025em; max-width: 18em; }
+h2 { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -0.02em; }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.hero { padding: 48px 0 72px; }
+.hero p { font-size: 19px; color: #dfe8fa; margin: 20px 0 28px; max-width: 36em; }
+.button {
+  display: inline-block;
+  background: #22b183;
+  color: #06130d;
+  font-weight: 700;
+  padding: 13px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.button:hover { background: #2fc797; }
+
+main { background: #fff; }
+main section {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px 56px;
+  padding: 48px 0;
+}
+main section + section { border-top: 1px solid #d3dbea; }
+.content { color: #4a5872; max-width: 40em; }
+.content > * + * { margin-top: 16px; }
+.content ul { list-style: none; }
+.content li + li { margin-top: 10px; }
+.content strong { color: #142038; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; }
+
+.related { background: #eaf0fb; }
+.related .wrap { padding-top: 48px; padding-bottom: 48px; }
+.related ul { list-style: none; margin-top: 16px; }
+.related li + li { margin-top: 10px; }
+.related a { color: #274b90; font-weight: 600; }
+
+footer { color: #aab6cf; font-size: 15px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; padding-top: 28px; padding-bottom: 28px; }
+
+@media (max-width: 860px) {
+  main section { grid-template-columns: minmax(0, 1fr); padding: 36px 0; }
+  .hero { padding: 24px 0 56px; }
+}
+@media (max-width: 600px) {
+  .wrap { padding-left: 18px; padding-right: 18px; }
+}
