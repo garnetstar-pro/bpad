@@ -1,5 +1,4 @@
-// Feature list shown on the public landing page and the in-app Features page.
-// English-only display copy (a shared source of truth so the two stay in sync).
+// Feature list shown on the in-app Features page. English-only display copy.
 export interface Feature {
   name: string
   desc: string
@@ -57,7 +56,7 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
       },
       {
         name: 'Per-note URLs',
-        desc: 'Every note has its own address (/notes/…) so you can bookmark it or share a direct link.',
+        desc: 'Every note has its own address (/notes/…) so you can bookmark it and jump straight back. Only you can open it.',
       },
       {
         name: 'Two-column layout',
@@ -141,6 +140,3 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
     ],
   },
 ]
-
-// Flat list for the landing page grid (preserves original behaviour).
-export const FEATURES: Feature[] = FEATURE_CATEGORIES.flatMap((c) => c.features)
