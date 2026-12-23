@@ -75,6 +75,9 @@ export default function Landing({
 
   return (
     <div className="landing">
+      {new URLSearchParams(window.location.search).has('deleted') && (
+        <p className="landing-notice" role="status">{t('landing.accountDeleted')}</p>
+      )}
       <div className="landing-blue">
         <div className="landing-wrap">
           <header className="landing-top">

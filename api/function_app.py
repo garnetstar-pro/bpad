@@ -1,4 +1,5 @@
 import azure.functions as func
+import calendar
 import json
 import logging
 import os
@@ -8,7 +9,7 @@ from urllib.parse import quote
 
 from models import (
     Note, NoteCreate, User,
-    RegisterRequest, LoginRequest, RecoverRequest, ChangePasswordRequest,
+    RegisterRequest, LoginRequest, RecoverRequest, DeleteAccountRequest,
     VerifyEmailRequest, PreferencesRequest,
     Feedback, FeedbackRequest,
     ImageCreateRequest,
@@ -18,6 +19,7 @@ from repository import (
     get_images_repository,
 )
 from blobstore import get_blob_store
+import account_ops
 import images_ops
 from ratelimit import RateLimiter
 import auth
@@ -91,21 +93,37 @@ def _error(message: str, status_code: int) -> func.HttpResponse:
     return _json({"error": message}, status_code)
 
 
-def _require_user(req: func.HttpRequest) -> Union[str, func.HttpResponse]:
+def _require_user(req: func.HttpRequest, allow_deleting: bool = False) -> Union[str, func.HttpResponse]:
     """Return the username from a valid session token, or a 401 response otherwise.
 
     We take the token from our own X-Auth-Token header (Azure Static Web Apps
     does not pass the Authorization header through to managed functions);
     Authorization Bearer remains as a fallback for direct API calls.
+
+    Tokens are stateless and outlive a deleted account, so the account is
+    checked too: it must exist and be older than the token. Otherwise an old
+    token would open the account of whoever registers the same username next.
     """
     token = req.headers.get("X-Auth-Token", "")
     if not token:
         header = req.headers.get("Authorization", "")
         token = header[7:] if header.startswith("Bearer ") else ""
-    username = auth.verify_token(token)
-    if not username:
+    claims = auth.read_token(token)
+    if claims is None:
+        return _error("Not signed in", 401)
+    username, issued_at = claims
+    user = users_repo.get_user(username)
+    if (
+        user is None
+        or issued_at < calendar.timegm(user.created_at.utctimetuple())
+        or (user.deleting and not allow_deleting)
+    ):
         return _error("Not signed in", 401)
     return username
+
+
+def _delete_slice(user: User) -> bool:
+    return account_ops.delete_account(users_repo, notes_repo, images_repo, blob_store, user)
 
 
 def _prepare_verification(user: User) -> Optional[str]:
@@ -211,6 +229,9 @@ def login(req: func.HttpRequest) -> func.HttpResponse:
     user = users_repo.get_user(data.username)
     if user is None or not auth.verify_verifier(data.authVerifier, user.auth_hash):
         return _error("Wrong username or password", 401)
+    if user.deleting:
+        # The user confirmed the deletion earlier but it was interrupted.
+        return _json({"error": "This account is being deleted", "done": _delete_slice(user)}, 410)
     # Backfill the email index for accounts created before it was introduced (best-effort).
     if user.email:
         try:
@@ -307,6 +328,8 @@ def recover(req: func.HttpRequest) -> func.HttpResponse:
     user = users_repo.get_user(data.username)
     if user is None or not auth.verify_verifier(data.recAuthVerifier, user.rec_auth_hash):
         return _error("Invalid recovery code", 401)
+    if user.deleting:
+        return _error("This account is being deleted", 410)
 
     user.salt = data.newSalt
     user.auth_hash = auth.hash_verifier(data.newAuthVerifier)
@@ -319,24 +342,23 @@ def recover(req: func.HttpRequest) -> func.HttpResponse:
     )
 
 
-@app.route(route="auth/change-password", methods=["POST"])
-def change_password(req: func.HttpRequest) -> func.HttpResponse:
-    username = _require_user(req)
+@app.route(route="auth/delete-account", methods=["POST"])
+def delete_account(req: func.HttpRequest) -> func.HttpResponse:
+    limited = _rate_limited(req)
+    if limited:
+        return limited
+    username = _require_user(req, allow_deleting=True)
     if isinstance(username, func.HttpResponse):
         return username
     try:
-        data = ChangePasswordRequest(**req.get_json())
+        data = DeleteAccountRequest(**req.get_json())
     except Exception as e:
         return _error(f"Invalid data: {str(e)}", 400)
-
     user = users_repo.get_user(username)
-    if user is None:
-        return _error("User not found", 404)
-    user.salt = data.newSalt
-    user.auth_hash = auth.hash_verifier(data.newAuthVerifier)
-    user.wrapped_data_key_pw = data.newWrappedDataKeyPw
-    users_repo.save_user(user)
-    return func.HttpResponse(status_code=204, headers=_HEADERS)
+    # 403, not 401: the client reads a 401 as an expired session.
+    if user is None or not auth.verify_verifier(data.authVerifier, user.auth_hash):
+        return _error("Wrong password", 403)
+    return _json({"done": _delete_slice(user)}, 200)
 
 
 @app.route(route="auth/me", methods=["GET"])
