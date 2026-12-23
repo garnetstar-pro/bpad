@@ -12,10 +12,10 @@ import {
   toBase64,
   fromBase64,
 } from './crypto'
-import { setSession, getToken } from './session'
+import { setSession, getToken, getUsername } from './session'
 import { cacheAuth, getCachedAuth } from './offlineCache'
 import { solvePow } from './pow'
-import { setPublicComputer } from './publicComputer'
+import { setPublicComputer, forgetUser } from './publicComputer'
 import { translate } from './i18n'
 import { setSortPref, setAutoLockPref, type SortField } from './preferences'
 import { setMaxImagesPerNote } from './entitlements'
@@ -171,6 +171,7 @@ export async function login(
 
   const keys = await deriveKeys(password, fromBase64(salt))
   const res = await postJson('login', { username, authVerifier: toBase64(keys.authKey) })
+  if (res.status === 410) return finishDeletion(username, keys.authKey, res)
   if (res.status === 401) throw new Error(translate('errors.wrongUserOrPass'))
   if (!res.ok) throw new Error(translate('errors.loginFailed'))
 
@@ -218,11 +219,66 @@ export async function loginWithAuthKey(
     setSession(null, dataKey, authKey, username) // offline: read-only
     return
   }
+  if (res.status === 410) return finishDeletion(username, authKey, res)
   if (res.status === 401) throw new Error(translate('errors.savedLoginInvalid'))
   if (!res.ok) throw new Error(translate('errors.loginFailed'))
   const { token } = await res.json()
   setSession(token, dataKey, authKey, username)
 }
+
+// The user confirmed deletion earlier but it was interrupted: every login
+// deletes another part. Always throws, because there is no account to open.
+async function finishDeletion(
+  username: string,
+  authKey: Uint8Array,
+  first: Response,
+): Promise<never> {
+  let res = first
+  while (res.status === 410 && !(await res.json()).done) {
+    res = await postJson('login', { username, authVerifier: toBase64(authKey) })
+  }
+  // 401: another tab or device finished it in the meantime.
+  if (res.status !== 410 && res.status !== 401) throw new Error(translate('errors.deleteInterrupted'))
+  forgetUser(username)
+  throw new Error(translate('errors.accountDeleted'))
+}
+
+// Permanently delete the account of the signed-in user. The server works in
+// time-limited parts, so ask again until it reports that nothing is left.
+export async function deleteAccount(password: string): Promise<void> {
+  const username = getUsername()
+  const token = getToken()
+  if (!username || !token) throw new Error(translate('errors.offlineWrite'))
+
+  let started = false
+  try {
+    const saltRes = await fetch(`${AUTH_URL}/salt?username=${encodeURIComponent(username)}`)
+    if (!saltRes.ok) throw new Error()
+    const keys = await deriveKeys(password, fromBase64((await saltRes.json()).salt))
+    for (;;) {
+      const res = await fetch(`${AUTH_URL}/delete-account`, {
+        method: 'POST',
+        headers: { ...JSON_HEADERS, 'X-Auth-Token': token },
+        body: JSON.stringify({ authVerifier: toBase64(keys.authKey) }),
+      })
+      if (res.status === 403) throw new UserFacingError(translate('errors.wrongPassword'))
+      if (res.status === 401) {
+        if (started) break // finished from another tab or device
+        throw new UserFacingError(translate('errors.sessionExpired'))
+      }
+      // From here on some of the data may be gone.
+      started = true
+      if (!res.ok) throw new Error()
+      if ((await res.json()).done) break
+    }
+  } catch (e) {
+    if (e instanceof UserFacingError) throw e
+    throw new Error(translate(started ? 'errors.deleteInterrupted' : 'errors.deleteAccountFailed'))
+  }
+  forgetUser(username)
+}
+
+class UserFacingError extends Error {}
 
 export async function recover(
   username: string,

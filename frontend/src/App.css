@@ -781,6 +781,11 @@ body {
   color: var(--ink);
 }
 
+.ghost-btn.danger.is-armed:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
 .ghost-btn.danger:hover {
   color: var(--danger);
   border-color: var(--danger);
@@ -972,6 +977,11 @@ body {
 .account-panel-foot .account-link {
   margin-top: 0;
 }
+.delete-account > * + * { margin-top: 14px; }
+.delete-account p { max-width: 68ch; }
+.delete-account .account-note { margin-top: 14px; }
+.delete-account .error-banner { margin-bottom: 0; }
+.delete-account-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .account-footer {
   display: flex;
   justify-content: space-between;

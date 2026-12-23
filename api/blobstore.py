@@ -12,6 +12,15 @@ class BlobStore(Protocol):
     def upload_url(self, blob_path: str, content_type: str) -> str: ...
     def read_url(self, blob_path: str) -> str: ...
     def delete(self, blob_path: str) -> None: ...
+    def delete_strict(self, blob_path: str) -> None: ...  # raises unless the blob is gone
+    def list_paths(self, user_id: str) -> list[str]: ...
+
+
+def _own_paths(user_id: str, paths) -> list[str]:
+    """Keep only `<user_id>/<image id>`. A username may contain a slash, so the
+    prefix "a/" also matches the blobs of a user called "a/b"."""
+    prefix = f"{user_id}/"
+    return [p for p in paths if p.startswith(prefix) and "/" not in p[len(prefix):]]
 
 
 class InMemoryBlobStore:
@@ -19,8 +28,10 @@ class InMemoryBlobStore:
 
     def __init__(self) -> None:
         self.deleted: list[str] = []
+        self.issued: list[str] = []  # paths an upload URL was handed out for
 
     def upload_url(self, blob_path: str, content_type: str) -> str:
+        self.issued.append(blob_path)
         return f"memory://{blob_path}?mode=upload"
 
     def read_url(self, blob_path: str) -> str:
@@ -28,6 +39,14 @@ class InMemoryBlobStore:
 
     def delete(self, blob_path: str) -> None:
         self.deleted.append(blob_path)
+        if blob_path in self.issued:
+            self.issued.remove(blob_path)
+
+    def delete_strict(self, blob_path: str) -> None:
+        self.delete(blob_path)
+
+    def list_paths(self, user_id: str) -> list[str]:
+        return _own_paths(user_id, self.issued)
 
 
 class AzureBlobStore:
@@ -81,6 +100,19 @@ class AzureBlobStore:
             client.delete_blob()
         except Exception:
             pass  # best-effort: a missing blob is already the desired state
+
+    def delete_strict(self, blob_path: str) -> None:
+        from azure.core.exceptions import ResourceNotFoundError
+
+        client = self._svc().get_blob_client(self._container_name, blob_path)
+        try:
+            client.delete_blob(delete_snapshots="include")
+        except ResourceNotFoundError:
+            pass
+
+    def list_paths(self, user_id: str) -> list[str]:
+        container = self._svc().get_container_client(self._container_name)
+        return _own_paths(user_id, container.list_blob_names(name_starts_with=f"{user_id}/"))
 
 
 def get_blob_store() -> BlobStore:

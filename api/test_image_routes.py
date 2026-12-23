@@ -2,8 +2,8 @@ import json
 
 import azure.functions as func
 
-import auth
 import function_app as fa
+from testing_helpers import sign_in
 
 
 def _req(method, url, body=None, token=None, route_params=None):
@@ -15,7 +15,7 @@ def _req(method, url, body=None, token=None, route_params=None):
 
 
 def test_create_image_returns_upload_url_and_registers_pending():
-    token = auth.create_token("img-alice")
+    token = sign_in("img-alice")
     res = fa.create_image(_req("POST", "/api/images",
                                {"content_type": "image/webp", "size_bytes": 100}, token))
     assert res.status_code == 201
@@ -25,7 +25,7 @@ def test_create_image_returns_upload_url_and_registers_pending():
 
 
 def test_image_url_requires_ownership():
-    token = auth.create_token("img-owner")
+    token = sign_in("img-owner")
     created = json.loads(fa.create_image(_req("POST", "/api/images",
         {"content_type": "image/webp", "size_bytes": 100}, token)).get_body())
     iid = created["image_id"]
@@ -34,20 +34,20 @@ def test_image_url_requires_ownership():
                            token=token, route_params={"id": iid}))
     assert ok.status_code == 200
 
-    other = auth.create_token("img-intruder")
+    other = sign_in("img-intruder")
     denied = fa.image_url(_req("GET", f"/api/images/{iid}/url",
                                token=other, route_params={"id": iid}))
     assert denied.status_code == 404
 
 
 def test_create_image_rejects_malformed_body():
-    token = auth.create_token("img-bad")
+    token = sign_in("img-bad")
     res = fa.create_image(_req("POST", "/api/images", {"content_type": "image/webp"}, token))
     assert res.status_code == 400
 
 
 def test_deleting_a_note_cascades_to_its_images():
-    token = auth.create_token("img-del")
+    token = sign_in("img-del")
     iid = json.loads(fa.create_image(_req("POST", "/api/images",
         {"content_type": "image/webp", "size_bytes": 100}, token)).get_body())["image_id"]
 
@@ -65,7 +65,7 @@ def test_deleting_a_note_cascades_to_its_images():
 
 
 def test_create_image_rate_limited_after_the_cap():
-    token = auth.create_token("img-flood")
+    token = sign_in("img-flood")
     body = {"content_type": "image/webp", "size_bytes": 100}
     # 60 allowed, the 61st is throttled. Unique username isolates the shared limiter.
     codes = [fa.create_image(_req("POST", "/api/images", body, token)).status_code

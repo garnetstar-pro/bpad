@@ -157,6 +157,14 @@
 .landing-facts dt { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
 .landing-facts dd { color: var(--l-soft); }
 
+.landing-notice {
+  background: #22b183;
+  color: #06130d;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px 24px;
+}
+
 .landing-limits {
   color: var(--l-soft);
   max-width: 44em;
