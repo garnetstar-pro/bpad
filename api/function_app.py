@@ -194,6 +194,7 @@ def register(req: func.HttpRequest) -> func.HttpResponse:
         rec_auth_hash=auth.hash_verifier(data.recAuthVerifier),
         wrapped_data_key_pw=data.wrappedDataKeyPw,
         wrapped_data_key_rec=data.wrappedDataKeyRec,
+        source=data.source,
     )
     if not users_repo.add_user(user):
         users_repo.release_email(email)  # rollback the reservation

@@ -93,6 +93,7 @@ function buildPage({ title, description, canonical, h1, lead, cta, shotAlt, body
     }
     </script>
 
+    <script src="/src.js" defer></script>
     <style>
 ${css}</style>
   </head>

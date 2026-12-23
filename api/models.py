@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, Literal
 from datetime import datetime
+import re
 import uuid
 
 
@@ -74,6 +75,9 @@ class User(BaseModel):
     max_images_per_note: int = 10
     verify_token_hash: Optional[str] = None
     verify_expires: Optional[datetime] = None
+    # Which campaign the sign-up came from (the ?src= tag of an ad link). Read only
+    # by signup_stats.py; never returned by the API.
+    source: Optional[str] = None
     # Deletion has started: the account can do nothing but finish it.
     deleting: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
@@ -90,6 +94,14 @@ class RegisterRequest(BaseModel):
     wrappedDataKeyRec: Encrypted
     powChallenge: str
     powNonce: str
+    source: Optional[str] = None
+
+    @field_validator("source", mode="before")
+    @classmethod
+    def _drop_invalid_source(cls, value):
+        # Only used for statistics, so a bad value must never fail a sign-up.
+        ok = isinstance(value, str) and re.fullmatch(r"[a-z0-9]{1,16}", value)
+        return value if ok else None
 
 
 class VerifyEmailRequest(BaseModel):
