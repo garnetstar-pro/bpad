@@ -151,8 +151,8 @@ const pages = [
       'A free online notepad protected by your password. Notes and images are encrypted in your browser, so not even we can read them. Nothing to install.',
     canonical: 'https://bpad.pro/notepad-with-password',
     h1: 'Online notepad with a password',
-    lead: 'Write in your browser and lock it with a password. Your notes are encrypted before they are sent, so we can’t read them either.',
-    cta: { href: '/?signup', label: 'Create a free notepad' },
+    lead: 'Start writing in your browser, then lock the note with a password. It is encrypted before it is sent, so we can’t read it either.',
+    cta: { href: '/', label: 'Start writing' },
     shotAlt: 'bpad with a list of notes on the left and an open note with a checklist and a diagram on the right',
     bodyHtml: `<h2>The password does more than hide the page</h2>
 <p>Your password is turned into a key in your browser, and that key locks and unlocks your notes. What reaches our server is already encrypted, and the password itself is never sent.</p>
@@ -160,9 +160,9 @@ const pages = [
 
 <h2>Start in three steps</h2>
 <ol>
-  <li><strong>Choose a username and a password.</strong> You also enter an e-mail address. You can write your first 10 notes before you verify it.</li>
-  <li><strong>Save your recovery code.</strong> It is shown only once.</li>
-  <li><strong>Write.</strong> Log in from any computer or phone with a modern browser and your notes are there.</li>
+  <li><strong>Write.</strong> No account is needed. The text stays in your open tab until you save it.</li>
+  <li><strong>Choose a username and a password.</strong> You also enter an e-mail address. You can save your first 10 notes before you verify it.</li>
+  <li><strong>Save your recovery code.</strong> It is shown only once. Then log in from any computer or phone with a modern browser and your notes are there.</li>
 </ol>
 
 <h2>More than plain text</h2>
@@ -180,7 +180,7 @@ const pages = [
 <h3>What if I forget the password?</h3>
 <p>Use your recovery code to set a new one. If you lose both, nobody can open your notes, including us. A backup you can still open is the only other way back.</p>
 <h3>Can I use it without an account?</h3>
-<p>No. The account is what lets you open the same notes on another computer.</p>
+<p>You can write one text note without it. It stays in the open tab, is not sent anywhere, and is deleted when you close or leave the page. To keep it, or to open it on another computer, save it to a free account.</p>
 <h3>Is it safe on a shared computer?</h3>
 <p>Tick “This isn’t my computer” when you log in, and bpad keeps your notes and username out of that browser. It can’t protect you from a computer that is infected or records what you type.</p>
 <h3>Has the encryption been audited?</h3>
@@ -373,6 +373,7 @@ const pages = [
 <h2>Cookies and your browser</h2>
 <p>bpad sets no cookies and uses no analytics or advertising scripts.</p>
 <p>The app keeps some things in your browser so that it works: your username, your settings, an encrypted copy of your notes for reading offline, unsaved drafts (also encrypted) and, if you turn it on, the encrypted data for biometric unlock. If you tick “This isn’t my computer” when you log in, your notes and username are not kept there.</p>
+<p>Text you write before you have an account stays only in the open tab. It is not encrypted there, it is not sent to us, and it is deleted when you close or leave the page.</p>
 <p>If a note contains an image linked from another website, your browser loads it from that website, which then sees your IP address. Images you upload to bpad are not affected.</p>
 
 <h2>Who else handles the data</h2>

@@ -3,6 +3,7 @@ import { clearSession } from './session'
 import { rememberUser, forgetRememberedUser } from './rememberedUser'
 import { getAutoLockPref } from './preferences'
 import { clearPublicData, limitAutoLock } from './publicComputer'
+import { setGuestNote } from './guestNote'
 
 interface AuthState {
   username: string | null
@@ -102,6 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       forgetRememberedUser()
       clearSession()
       if (username) clearPublicData(username)
+      // Text that could not be saved must not greet the next visitor.
+      setGuestNote('')
       setLocked(false)
       setUsername(null)
     },

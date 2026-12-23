@@ -26,6 +26,7 @@ import Capture from './Capture'
 import ShareTarget from './ShareTarget'
 import KeyboardShortcuts from './KeyboardShortcuts'
 import Restore from './Restore'
+import GuestNoteSaver from './GuestNoteSaver'
 import LockScreen from './LockScreen'
 import './App.css'
 
@@ -169,6 +170,8 @@ function App() {
           )}
         </div>
       )}
+
+      <GuestNoteSaver />
 
       <Routes>
         <Route element={<NotesLayout />}>

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import BpadMark from './BpadMark'
+import GuestEditor from './GuestEditor'
 import { useTranslation } from './i18n'
 import { SAMPLE_CT, SAMPLE_IMAGE, SAMPLE_IV } from './landingSample'
 import appShot from './assets/landing-app.webp'
@@ -95,14 +96,21 @@ export default function Landing({
             <div>
               <h1>{t('landing.h1')}</h1>
               <p>{t('landing.intro')}</p>
-              <button className="landing-primary" onClick={onGetStarted} type="button">
-                {t('landing.getStarted')}
-              </button>
               <div className="landing-hero-note">{t('landing.heroNote')}</div>
             </div>
-            <CompareNote />
+            <GuestEditor onSave={onGetStarted} />
           </div>
         </div>
+      </div>
+
+      <div className="landing-proof-band">
+        <section className="landing-wrap landing-proof">
+          <div>
+            <h2>{t('landing.compareHeading')}</h2>
+            <p>{t('landing.compareBody')}</p>
+          </div>
+          <CompareNote />
+        </section>
       </div>
 
       <section className="landing-wrap">
