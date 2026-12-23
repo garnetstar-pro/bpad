@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useAuth } from './AuthContext'
 import BpadMark from './BpadMark'
 import { canAutofocus } from './device'
@@ -9,11 +9,13 @@ import { uploadWelcomeImage } from './welcomeImage'
 import { useTranslation } from './i18n'
 import { wasPublicComputer } from './publicComputer'
 import PublicComputerCheck from './PublicComputerCheck'
+import { hasGuestNote, saveGuestNote, subscribeGuestNote } from './guestNote'
 
 export type Mode = 'login' | 'register' | 'recover'
 
 function Shell({ meta, children }: { meta: string; children: ReactNode }) {
   const { t } = useTranslation()
+  const noteWaiting = useSyncExternalStore(subscribeGuestNote, hasGuestNote)
   return (
     <div className="auth-page">
       <div className="auth-card">
@@ -27,6 +29,7 @@ function Shell({ meta, children }: { meta: string; children: ReactNode }) {
           </div>
           <div className="brand-meta">{meta}</div>
         </div>
+        {noteWaiting && <p className="auth-note-waiting">{t('guest.waiting')}</p>}
         {children}
       </div>
     </div>
@@ -178,6 +181,9 @@ function RegisterForm({ onMode }: { onMode: (m: Mode) => void }) {
       const code = await authApi.register(
         username.trim(), email.trim(), password, publicComputer, () => setSolving(true),
       )
+      // Stored right away: the tab may be closed on the recovery code screen.
+      // If this fails, GuestNoteSaver tries again and shows the error.
+      saveGuestNote(createNote).catch(() => {})
       // Welcome demo note (encrypted, best-effort — must not block
       // registration). Its illustration is uploaded first so the note can
       // reference it; a failed upload yields null and the note goes out

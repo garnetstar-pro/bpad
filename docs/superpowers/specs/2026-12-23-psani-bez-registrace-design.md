@@ -1,6 +1,6 @@
 # Psaní bez registrace — design spec
 
-Stav: návrh, čeká na schválení.
+Stav: schváleno a implementováno.
 
 ## Cíl
 
@@ -46,7 +46,7 @@ Text žije **jen v otevřené záložce**. Přežije obnovení stránky, po zav�
 
 Text se průběžně zapisuje do `sessionStorage` a po načtení se vrátí **jen při obnovení stránky** (`PerformanceNavigationTiming.type === 'reload'`). Při jiném načtení se zahodí, protože prohlížeč umí znovu otevřít zavřenou záložku i s jejím `sessionStorage` a na cizím počítači by to mohl udělat někdo jiný.
 
-**Ověřit v prohlížeči jako první:** že znovu otevřená záložka text nevrátí. Pokud to nepůjde spolehlivě rozlišit, text zůstane jen v paměti, obnovení stránky ho smaže a upozornění to řekne. Slib o cizím počítači má přednost.
+Ověřeno v Chrome 159: obnovení stránky hlásí `reload`, zatímco znovu otevřená záložka, zkopírovaná záložka i restart prohlížeče hlásí `back_forward`. Text se proto maže hned při prvním jiném načtení a navíc platí jen minutu od posledního zápisu, pro případ, že by se jiný prohlížeč choval jinak. Stránka oživená z paměti tlačítkem Zpět (`pageshow` s `persisted`) se vyprázdní také.
 
 Dokud je v editoru text, upozorní prohlížeč i při odchodu na jinou stránku (`beforeunload`).
 
@@ -58,7 +58,8 @@ Dokud je v editoru text, upozorní prohlížeč i při odchodu na jinou stránku
 | `GuestEditor.tsx` (nový) | malý editor pro landing page; stávající `Editor.tsx` počítá s účtem, tagy a nahráváním obrázků, proto se neupravuje |
 | `Landing.tsx`, `Landing.css` | editor v hero, přesun `CompareNote` |
 | `AuthGate.tsx` | věta o čekající poznámce, uložení hned po registraci |
-| `App.tsx` | uložení po přihlášení, hláška při chybě |
+| `GuestNoteSaver.tsx` (nový), `App.tsx` | uložení po přihlášení, hláška při chybě |
+| `AuthContext.tsx` | odhlášení smaže i text, který se nepodařilo uložit |
 | `en.ts` | texty |
 | `generate-seo-pages.js` | tlačítko na `/notepad-with-password` povede na editor; odpověď na „Can I use it without an account?“; privacy policy |
 
