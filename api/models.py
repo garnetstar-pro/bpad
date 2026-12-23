@@ -74,6 +74,8 @@ class User(BaseModel):
     max_images_per_note: int = 10
     verify_token_hash: Optional[str] = None
     verify_expires: Optional[datetime] = None
+    # Deletion has started: the account can do nothing but finish it.
+    deleting: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
 
@@ -108,10 +110,8 @@ class RecoverRequest(BaseModel):
     newWrappedDataKeyPw: Encrypted
 
 
-class ChangePasswordRequest(BaseModel):
-    newSalt: str
-    newAuthVerifier: str
-    newWrappedDataKeyPw: Encrypted
+class DeleteAccountRequest(BaseModel):
+    authVerifier: str
 
 
 class PreferencesRequest(BaseModel):

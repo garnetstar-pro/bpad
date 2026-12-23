@@ -116,6 +116,10 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
         name: 'Idempotent import',
         desc: 'Restoring a backup is safe to run more than once. Duplicates are detected and skipped, so a failed import can always be retried.',
       },
+      {
+        name: 'Delete your account',
+        desc: 'Remove your account, notes and images for good from the Account page. Feedback messages you sent us are kept.',
+      },
     ],
   },
   {

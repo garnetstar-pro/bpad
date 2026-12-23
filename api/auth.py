@@ -64,14 +64,20 @@ def create_token(username: str, ttl_seconds: int = _TOKEN_TTL_SECONDS) -> str:
     return jwt.encode(payload, _signing_key(), algorithm="HS256")
 
 
-def verify_token(token: str) -> str | None:
-    """Return the username from a valid token, or None if invalid/expired."""
+def read_token(token: str) -> tuple[str, int] | None:
+    """Return (username, issued-at) from a valid token, or None if invalid/expired."""
     try:
         payload = jwt.decode(token, _signing_key(), algorithms=["HS256"])
     except jwt.PyJWTError:
         return None
-    sub = payload.get("sub")
-    return sub if isinstance(sub, str) else None
+    sub, iat = payload.get("sub"), payload.get("iat")
+    return (sub, iat) if isinstance(sub, str) and isinstance(iat, int) else None
+
+
+def verify_token(token: str) -> str | None:
+    """Return the username from a valid token, or None if invalid/expired."""
+    claims = read_token(token)
+    return claims[0] if claims else None
 
 
 # --- email verification token (one-time use, only its hash is stored) ---

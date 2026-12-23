@@ -1,6 +1,6 @@
 # Smazání účtu — design spec
 
-Stav: návrh, čeká na schválení.
+Stav: schváleno 23. 12. 2026 s tím, že feedback se nemaže.
 
 ## Cíl
 
@@ -25,7 +25,6 @@ Offline je sekce neaktivní. Kdo heslo nezná (odemyká biometrikou), nastaví s
 | Obrázky (ciphertext) | Blob Storage `note-images`, prefix `<username>/` |
 | Metadata obrázků | Cosmos `images` |
 | Poznámky | Cosmos `notes` |
-| Zprávy z feedbacku | Cosmos `feedback` |
 | Rezervace e-mailu | Cosmos `email_index` |
 | Účet | Cosmos `users`, vždy poslední |
 | Data v tomto prohlížeči | cache, auth materiál, drafty, preference, `bpad.lastUser`, biometrika tohoto uživatele |
@@ -37,7 +36,7 @@ Uživatelské jméno i e-mail jsou potom volné k nové registraci.
 - **Další zařízení:** zašifrovaná offline cache tam zůstane, dokud se nevymažou data prohlížeče. Text v potvrzení na to upozorní.
 - **Stažené backupy.**
 - **Zálohy Azure:** Cosmos DB ve výchozím nastavení drží dvě poslední zálohy po 4 hodinách. Blob Storage může mít zapnutý soft delete. Skutečné nastavení je potřeba ověřit v portálu a uvést v privacy policy.
-- **E-mail s feedbackem** ve schránce provozovatele. Maže se ručně.
+- **Zprávy z feedbacku**, v Cosmos `feedback` i ve schránce provozovatele, včetně uživatelského jména. Rozhodnutí provozovatele; potvrzení to uživateli řekne a musí to být i v privacy policy.
 
 ## Zvažované přístupy
 
@@ -56,7 +55,7 @@ Logika bude v novém `api/account_ops.py` po vzoru `images_ops.py`, aby šla tes
 
 1. Označit účet `deleting = true` a přepsat obě obálky klíče (`wrapped_data_key_pw`, `wrapped_data_key_rec`) prázdnou hodnotou. **To je bod, odkud není návrat:** i kdyby další krok selhal, ze serverových dat už poznámky nikdo nerozšifruje.
 2. Smazat soubory obrázků, potom jejich metadata.
-3. Smazat poznámky a feedback.
+3. Smazat poznámky.
 4. Uvolnit e-mail.
 5. Smazat uživatele.
 

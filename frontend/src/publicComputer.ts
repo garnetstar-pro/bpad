@@ -77,6 +77,12 @@ export function setPublicComputer(username: string, on: boolean): void {
   }
   const data = current ?? new Map<string, string>()
   memory.set(username, data)
+  clearLocalStorage(username, (key, value) => {
+    if (!data.has(key)) data.set(key, value)
+  })
+}
+
+function clearLocalStorage(username: string, keep?: (key: string, value: string) => void): void {
   try {
     const keys: string[] = []
     for (let i = 0; i < localStorage.length; i++) {
@@ -84,7 +90,7 @@ export function setPublicComputer(username: string, on: boolean): void {
       if (key && ownsKey(username, key)) keys.push(key)
     }
     for (const key of keys) {
-      if (!data.has(key)) data.set(key, localStorage.getItem(key)!)
+      keep?.(key, localStorage.getItem(key)!)
       localStorage.removeItem(key)
     }
     if (localStorage.getItem('bpad.lastUser') === username) localStorage.removeItem('bpad.lastUser')
@@ -92,6 +98,12 @@ export function setPublicComputer(username: string, on: boolean): void {
   } catch {
     /* storage unavailable – then nothing was left there either */
   }
+}
+
+// The account is gone: drop everything this browser holds for it.
+export function forgetUser(username: string): void {
+  clearPublicData(username)
+  clearLocalStorage(username)
 }
 
 // Drop the in-memory data at logout. The user stays marked, see the top.

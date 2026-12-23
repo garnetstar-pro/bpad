@@ -12,6 +12,7 @@ class NotesRepository(Protocol):
     def save_note(self, note: Note) -> None: ...
     def delete_note(self, user_id: str, note_id: str) -> bool: ...
     def count_notes(self, user_id: str) -> int: ...
+    def list_note_ids(self, user_id: str) -> list[str]: ...
 
 
 def _newest_first(notes: list[Note]) -> list[Note]:
@@ -42,6 +43,9 @@ class InMemoryNotesRepository:
 
     def count_notes(self, user_id: str) -> int:
         return sum(1 for n in self._notes.values() if n.user_id == user_id)
+
+    def list_note_ids(self, user_id: str) -> list[str]:
+        return [n.id for n in self._notes.values() if n.user_id == user_id]
 
 
 class CosmosNotesRepository:
@@ -101,16 +105,25 @@ class CosmosNotesRepository:
         )
         return next(iter(rows), 0)
 
+    def list_note_ids(self, user_id: str) -> list[str]:
+        return list(self._c().query_items(
+            query="SELECT VALUE c.id FROM c WHERE c.user_id = @u",
+            parameters=[{"name": "@u", "value": user_id}],
+            partition_key=user_id,
+        ))
+
 
 # ---------------------------------------------------------------- users
 
 class UsersRepository(Protocol):
     def get_user(self, username: str) -> Optional[User]: ...
     def add_user(self, user: User) -> bool: ...  # False when the username exists
-    def save_user(self, user: User) -> None: ...  # upsert (password/recovery change)
+    def save_user(self, user: User) -> None: ...  # update only; never re-creates a deleted user
+    def delete_user(self, username: str) -> None: ...
     # Email index (email uniqueness):
     def reserve_email(self, email: str, username: str) -> bool: ...  # atomic; False = taken
     def release_email(self, email: str) -> None: ...  # rollback the reservation
+    def release_email_of(self, email: str, username: str) -> None: ...  # only if it is theirs
     def index_email(self, email: str, username: str) -> None: ...  # idempotent backfill
     def email_exists(self, email: str) -> bool: ...
 
@@ -130,7 +143,11 @@ class InMemoryUsersRepository:
         return True
 
     def save_user(self, user: User) -> None:
-        self._users[user.username] = user
+        if user.username in self._users:
+            self._users[user.username] = user
+
+    def delete_user(self, username: str) -> None:
+        self._users.pop(username, None)
 
     def reserve_email(self, email: str, username: str) -> bool:
         if email in self._email_index:
@@ -140,6 +157,10 @@ class InMemoryUsersRepository:
 
     def release_email(self, email: str) -> None:
         self._email_index.pop(email, None)
+
+    def release_email_of(self, email: str, username: str) -> None:
+        if self._email_index.get(email) == username:
+            del self._email_index[email]
 
     def index_email(self, email: str, username: str) -> None:
         self._email_index[email] = username
@@ -208,7 +229,22 @@ class CosmosUsersRepository:
         return True
 
     def save_user(self, user: User) -> None:
-        self._c().upsert_item(self._to_item(user))
+        from azure.cosmos import exceptions
+
+        # Not an upsert: a request that overlaps an account deletion must not
+        # bring the account back.
+        try:
+            self._c().replace_item(item=user.username, body=self._to_item(user))
+        except exceptions.CosmosResourceNotFoundError:
+            logging.warning("Not saving a user that no longer exists")
+
+    def delete_user(self, username: str) -> None:
+        from azure.cosmos import exceptions
+
+        try:
+            self._c().delete_item(item=username, partition_key=username)
+        except exceptions.CosmosResourceNotFoundError:
+            pass
 
     def reserve_email(self, email: str, username: str) -> bool:
         from azure.cosmos import exceptions
@@ -226,6 +262,16 @@ class CosmosUsersRepository:
             self._ec().delete_item(item=email, partition_key=email)
         except exceptions.CosmosResourceNotFoundError:
             pass
+
+    def release_email_of(self, email: str, username: str) -> None:
+        from azure.cosmos import exceptions
+
+        try:
+            owner = self._ec().read_item(item=email, partition_key=email).get("username")
+        except exceptions.CosmosResourceNotFoundError:
+            return
+        if owner == username:
+            self.release_email(email)
 
     def index_email(self, email: str, username: str) -> None:
         self._ec().upsert_item({"id": email, "username": username})
@@ -291,6 +337,7 @@ class ImagesRepository(Protocol):
     def images_for_note(self, user_id: str, note_id: str) -> list[ImageRecord]: ...
     def delete_image(self, user_id: str, image_id: str) -> Optional[str]: ...
     def pending_older_than(self, user_id: str, cutoff) -> list[ImageRecord]: ...
+    def list_image_ids(self, user_id: str) -> list[str]: ...
 
 
 class InMemoryImagesRepository:
@@ -326,6 +373,9 @@ class InMemoryImagesRepository:
             i for i in self._images.values()
             if i.user_id == user_id and i.note_id is None and i.created_at < cutoff
         ]
+
+    def list_image_ids(self, user_id: str) -> list[str]:
+        return [i.id for i in self._images.values() if i.user_id == user_id]
 
 
 class CosmosImagesRepository:
@@ -394,6 +444,13 @@ class CosmosImagesRepository:
             partition_key=user_id,
         )
         return [ImageRecord.model_validate(i) for i in items]
+
+    def list_image_ids(self, user_id: str) -> list[str]:
+        return list(self._c().query_items(
+            query="SELECT VALUE c.id FROM c WHERE c.user_id = @u",
+            parameters=[{"name": "@u", "value": user_id}],
+            partition_key=user_id,
+        ))
 
 
 # ---------------------------------------------------------------- factory

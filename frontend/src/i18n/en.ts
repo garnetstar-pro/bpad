@@ -181,6 +181,18 @@ export const en = {
     backupImagesMissing:
       '{count} images couldn’t be downloaded and are missing from the file. The notes were saved anyway.',
     backupRestoreLink: 'Restore from a backup →',
+    deleteTitle: 'delete account',
+    deleteIntro: 'Permanently delete your account and everything in it.',
+    deleteOpen: 'Delete account…',
+    deleteWhat: 'This deletes your account, all your notes ({count}) and their images. It can’t be undone, not even by us.',
+    deleteBackupFirst: 'Download a backup first',
+    deleteStays:
+      'Messages you sent us as feedback are kept, with your username. Other devices where you logged in keep an encrypted copy of your notes until you clear bpad’s data there.',
+    deletePassword: 'Your password',
+    deleteConfirm: 'Permanently delete account',
+    deleteWorking: 'deleting…',
+    deleteCancel: 'Keep my account',
+    deleteOffline: 'You can delete your account once you’re online.',
   },
   restore: {
     title: 'Restore from a backup',
@@ -221,6 +233,7 @@ export const en = {
     overLimit: '{count} tags on your account — free accounts get {limit}. Premium will lift this.',
   },
   landing: {
+    accountDeleted: 'Your account was deleted.',
     navFit: 'Is it for me?',
     navSource: 'Source code',
     login: 'Log in',
@@ -392,6 +405,10 @@ export const en = {
     noteNotOffline: 'Note isn’t available offline',
     saveFailed: 'Saving failed',
     deleteFailed: 'Delete failed',
+    wrongPassword: 'Wrong password',
+    deleteAccountFailed: 'Could not reach the server. Try again.',
+    deleteInterrupted: 'Deletion was interrupted before it finished. Try again to complete it.',
+    accountDeleted: 'This account has been deleted.',
     sessionExpired: 'Session expired',
     loginFailed: 'Login failed',
     wrongUserOrPass: 'Wrong username or password',

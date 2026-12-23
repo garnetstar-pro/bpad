@@ -12,6 +12,7 @@ import { useTranslation, availableLocales, type Locale } from './i18n'
 import { getAutoLockPref, setAutoLockPref } from './preferences'
 import { isPublicComputer, PUBLIC_AUTO_LOCK_MINUTES } from './publicComputer'
 import { getUsername } from './session'
+import DeleteAccount from './DeleteAccount'
 
 function formatDate(iso: string | null): string {
   if (!iso) return '—'
@@ -254,7 +255,7 @@ export default function Account() {
           </div>
         </section>
 
-        <section className="account-panel">
+        <section className="account-panel" id="backup">
           <h3 className="account-panel-title">{t('account.backupTitle')}</h3>
           <div className="account-panel-body">
             <div className="account-note">{t('account.backupIntro')}</div>
@@ -392,6 +393,8 @@ export default function Account() {
             )}
           </div>
         </section>
+
+        <DeleteAccount />
 
         {/* The feature overview is reachable from the header and the app footer
             on every page, so it no longer needs a slot here. */}
