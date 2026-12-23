@@ -79,7 +79,7 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: 56px;
-  align-items: center;
+  align-items: start;
   padding: 36px 0 72px;
 }
 .landing-hero > div > h1 + p { font-size: 19px; color: #dfe8fa; margin: 20px 0 28px; max-width: 34em; }
@@ -107,7 +107,7 @@
   padding: 8px 12px;
   cursor: pointer;
 }
-.guest-bar button[aria-pressed='true'] { background: var(--ground); color: var(--l-ink); }
+.guest-bar button:is([aria-pressed='true'], [aria-expanded='true']) { background: var(--ground); color: var(--l-ink); }
 .guest-bar button:disabled { opacity: 0.5; cursor: default; }
 .guest-bar .guest-clear { margin-left: auto; }
 .guest-page {
@@ -129,6 +129,12 @@
 .guest .markdown-body h1 { font-size: 25px; }
 .guest .markdown-body a { color: var(--accent); }
 .guest .markdown-body ul { list-style: disc; }
+.guest-help { background: var(--ground); padding: 14px 20px; font-size: 15px; }
+.guest-help dl { margin-top: 10px; }
+.guest-help dl > div { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 3px 0; }
+.guest-help dt { flex: 0 0 200px; }
+.guest-help code { font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.guest-help dd { color: var(--l-soft); }
 .guest-message { background: #fdf1d3; padding: 10px 20px; font-size: 15px; }
 .guest-foot {
   display: flex;

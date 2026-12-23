@@ -5,12 +5,22 @@ import { useTranslation } from './i18n'
 import { canAutofocus } from './device'
 import { fitsInNote, getGuestNote, hasGuestNote, setGuestNote, subscribeGuestNote } from './guestNote'
 
+// What to type and how it comes out, for visitors who don't know Markdown.
+const HELP = [
+  ['# ', 'heading'],
+  ['**', 'bold', '**'],
+  ['- ', 'list'],
+  ['- [ ] ', 'todo'],
+  ['[', 'link', '](https://…)'],
+]
+
 // The editor on the landing page. Separate from Editor.tsx, which is built
 // around an account: tags, encrypted drafts and image uploads.
 export default function GuestEditor({ onSave }: { onSave: () => void }) {
   const { t } = useTranslation()
   const text = useSyncExternalStore(subscribeGuestNote, getGuestNote)
   const [preview, setPreview] = useState(false)
+  const [help, setHelp] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const textarea = useRef<HTMLTextAreaElement>(null)
 
@@ -44,6 +54,9 @@ export default function GuestEditor({ onSave }: { onSave: () => void }) {
       <div className="guest-bar">
         <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>{t('editor.write')}</button>
         <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>{t('editor.preview')}</button>
+        <button type="button" aria-expanded={help} aria-controls="guest-help" onClick={() => setHelp(!help)}>
+          {t('guest.help')}
+        </button>
         <button
           type="button"
           className="guest-clear"
@@ -85,6 +98,19 @@ export default function GuestEditor({ onSave }: { onSave: () => void }) {
             save()
           }}
         />
+      )}
+      {help && (
+        <div className="guest-help" id="guest-help">
+          <p>{t('guest.helpIntro')}</p>
+          <dl>
+            {HELP.map(([before, name, after = '']) => (
+              <div key={name}>
+                <dt><code>{before}{t(`guest.helpSample.${name}`)}{after}</code></dt>
+                <dd>{t(`guest.helpResult.${name}`)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       )}
       {message && <p className="guest-message" role="alert">{message}</p>}
       <div className="guest-foot">
