@@ -238,7 +238,7 @@ def login(req: func.HttpRequest) -> func.HttpResponse:
         try:
             users_repo.index_email(user.email, user.username)
         except Exception:
-            logging.warning("Email index backfill failed for %s", user.username)
+            logging.warning("Email index backfill failed")
     return _json(
         {"token": auth.create_token(user.username),
          "wrappedDataKeyPw": user.wrapped_data_key_pw.model_dump(),
@@ -566,11 +566,11 @@ def _notify_feedback(username: str, message: str) -> None:
         user = users_repo.get_user(username)
         email = user.email if user else None
     except Exception:  # noqa: BLE001 - a notification without an address beats none
-        logging.exception("Could not load user %s for the feedback notification", username)
+        logging.exception("Could not load the user for the feedback notification")
     try:
         mailer.send_feedback_notification(username, email, message)
     except Exception:  # noqa: BLE001 - the feedback is already stored; a 500 here would be a lie
-        logging.exception("Feedback notification failed for %s", username)
+        logging.exception("Feedback notification failed")
 
 
 @app.route(route="feedback", methods=["POST"])

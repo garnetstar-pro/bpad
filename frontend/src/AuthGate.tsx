@@ -219,6 +219,10 @@ function RegisterForm({ onMode }: { onMode: (m: Mode) => void }) {
         <span />
       </div>
       <div className="auth-hint">{t('auth.registerHint')}</div>
+      {/* A new tab, so that reading it does not throw away the filled-in form. */}
+      <div className="auth-hint">
+        {t('auth.privacyHint')} <a href="/privacy" target="_blank" rel="noopener">{t('auth.privacyLink')}</a>
+      </div>
     </Shell>
   )
 }

@@ -41,7 +41,7 @@ def send_feedback_notification(username: str, email: Optional[str], message: str
         status = getattr(result, "status", None) or (
             result.get("status") if isinstance(result, dict) else result
         )
-        logging.info("Feedback notification for %s: status=%s", username, status)
+        logging.info("Feedback notification: status=%s", status)
     except Exception as e:  # noqa: BLE001 - best-effort, the feedback is already stored
         logging.error("Failed to send feedback notification: %s", e)
 
@@ -131,7 +131,7 @@ def send_verification_email(to_email: str, link: str) -> None:
         status = getattr(result, "status", None) or (
             result.get("status") if isinstance(result, dict) else result
         )
-        logging.info("Verification email for %s: status=%s", to_email, status)
+        logging.info("Verification email: status=%s", status)
     except Exception as e:  # noqa: BLE001 - best-effort, the account is created regardless
         logging.error("Failed to send verification email: %s", e)
 

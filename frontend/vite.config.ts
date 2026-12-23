@@ -61,6 +61,7 @@ export default defineConfig({
           // Matched against path + query, so allow for ?src=… of an ad link.
           /^\/(private|encrypted|markdown|developer)-notes\/?(\?|$)/,
           /^\/notepad-with-password\/?(\?|$)/,
+          /^\/privacy\/?(\?|$)/,
         ],
       },
     }),

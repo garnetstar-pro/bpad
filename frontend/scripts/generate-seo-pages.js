@@ -135,6 +135,7 @@ ${related.map(([href, label]) => `          <li><a href="${href}">${label}</a></
         <a href="/encrypted-notes">Encryption</a>
         <a href="/markdown-notes">Markdown features</a>
         <a href="/developer-notes">For developers</a>
+        <a href="/privacy">Privacy policy</a>
       </div>
     </footer>
   </body>
@@ -333,6 +334,75 @@ const pages = [
     related: [
       ['/encrypted-notes', 'How zero-knowledge encryption works'],
       ['/markdown-notes', 'All Markdown features'],
+    ],
+  },
+  {
+    slug: 'privacy',
+    title: 'Privacy Policy | bpad',
+    description:
+      'What bpad stores about you, why, for how long and who else handles it. Your notes are encrypted in your browser, so we can’t read them.',
+    canonical: 'https://bpad.pro/privacy',
+    h1: 'Privacy policy',
+    lead: 'We can’t read your notes. This page lists what we do store about you, why, and how long it stays. Last updated 23 December 2026.',
+    bodyHtml: `<h2>Who runs bpad</h2>
+<p>bpad is run by Jan Macháček, a private individual in the Czech Republic, who is the controller of your personal data. For anything about privacy, write to <a href="mailto:info@bpad.pro">info@bpad.pro</a>.</p>
+
+<h2>What we can’t read</h2>
+<p>Your notes, their titles and tags, and your images are encrypted in your browser before they are sent. We store them only in encrypted form. Your password and recovery code never reach us, so we can’t open your notes, and neither can anyone who gets hold of our database without them.</p>
+
+<h2>What we store</h2>
+<ul>
+  <li><strong>Your account</strong> — username, e-mail address and whether you verified it, the date you signed up, and data that lets us check your password without knowing it.</li>
+  <li><strong>Your encrypted notes and images</strong> — with their size, when they were created and last changed, and which image belongs to which note.</li>
+  <li><strong>Your settings</strong> — how notes are sorted, when bpad locks itself, and your image limit.</li>
+  <li><strong>Where you signed up from</strong> — if you came through one of our ads, a short label of that campaign. It says nothing else about you.</li>
+  <li><strong>Feedback you send us</strong> — the message, your username and the date. Feedback is not encrypted, because we need to read it. We also get a copy by e-mail, with your e-mail address so that we can reply.</li>
+  <li><strong>E-mails you write to us</strong> — in our mailbox.</li>
+  <li><strong>Technical records</strong> — your IP address is held briefly in memory to stop too many attempts in a row. The hosting service may also record requests, including IP addresses and errors, to keep the service running and secure.</li>
+</ul>
+
+<h2>Why we store it</h2>
+<ul>
+  <li><strong>To provide bpad to you</strong> — your account, notes, images and settings, and the e-mail that verifies your address. The legal basis is our contract with you. Without a username and an e-mail address we can’t create an account.</li>
+  <li><strong>To keep bpad secure and working</strong> — technical records. The legal basis is our legitimate interest in a safe service.</li>
+  <li><strong>To answer you and improve bpad</strong> — feedback and e-mails. The legal basis is our legitimate interest in fixing problems and replying.</li>
+  <li><strong>To see whether an ad was worth it</strong> — we count how many people signed up from each campaign and whether they went on to write notes, using the campaign label, the sign-up date and the dates of notes. The legal basis is our legitimate interest in knowing what works.</li>
+</ul>
+<p>We don’t sell your data, show ads in bpad, or make automated decisions about you.</p>
+
+<h2>Cookies and your browser</h2>
+<p>bpad sets no cookies and uses no analytics or advertising scripts.</p>
+<p>The app keeps some things in your browser so that it works: your username, your settings, an encrypted copy of your notes for reading offline, unsaved drafts (also encrypted) and, if you turn it on, the encrypted data for biometric unlock. If you tick “This isn’t my computer” when you log in, your notes and username are not kept there.</p>
+<p>If a note contains an image linked from another website, your browser loads it from that website, which then sees your IP address. Images you upload to bpad are not affected.</p>
+
+<h2>Who else handles the data</h2>
+<ul>
+  <li><strong>Microsoft</strong> (Azure) — runs the app, the database, the image storage and the sending of e-mails. The database and images are stored in the European Union, in Microsoft’s West Europe region.</li>
+  <li><strong>Seznam.cz</strong> — runs our mailbox, so it handles e-mails you write to us and copies of feedback.</li>
+  <li><strong>Cloudflare</strong> — runs the domain’s DNS and redirects visitors from www.bpad.pro, so it sees the IP address of anyone who opens that address.</li>
+</ul>
+<p>Microsoft and Cloudflare are US companies, so some technical data may be processed outside the European Union. Their data protection terms cover such transfers.</p>
+
+<h2>How long we keep it</h2>
+<ul>
+  <li><strong>Account, notes and images</strong> — until you delete them. You can delete your account at any time on the Account page.</li>
+  <li><strong>Backups</strong> — deleted data can remain in backups for up to 7 more days.</li>
+  <li><strong>Feedback</strong> — up to 12 months, even if you delete your account sooner. Ask us and we will delete it earlier.</li>
+  <li><strong>E-mails</strong> — up to 12 months after we finish dealing with them.</li>
+  <li><strong>Technical records</strong> — up to 90 days.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>You can ask us for a copy of your data, or to correct it, delete it, limit how we use it, or hand it over in a common format. You can also object to anything we do on the basis of legitimate interest, such as counting sign-ups from ads.</p>
+<p>You can do two of these yourself on the Account page: download all your notes and images, and delete your account. For the rest, write to <a href="mailto:info@bpad.pro">info@bpad.pro</a>. We will reply within one month.</p>
+<p>We can’t send you readable notes, because we can’t decrypt them. Only you can, by downloading a backup.</p>
+<p>If you think we handle your data wrongly, you can complain to the Czech <a href="https://uoou.gov.cz/">Office for Personal Data Protection</a> or to the authority in your own EU country.</p>
+
+<h2>Changes</h2>
+<p>When this policy changes, we update this page and the date at the top. If a change affects you in an important way, we will tell you by e-mail or in the app before it applies.</p>`,
+    related: [
+      ['/encrypted-notes', 'How the encryption works, in detail'],
+      ['/private-notes', 'What bpad does to keep notes private'],
     ],
   },
 ]

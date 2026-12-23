@@ -208,6 +208,7 @@ export default function Landing({
           <a href="/encrypted-notes">{t('landing.seoEncrypted')}</a>
           <a href="/markdown-notes">{t('landing.seoMarkdown')}</a>
           <a href="/developer-notes">{t('landing.seoDev')}</a>
+          <a href="/privacy">{t('landing.privacy')}</a>
         </nav>
       </footer>
     </div>
