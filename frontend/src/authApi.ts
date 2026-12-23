@@ -19,6 +19,7 @@ import { setPublicComputer, forgetUser } from './publicComputer'
 import { translate } from './i18n'
 import { setSortPref, setAutoLockPref, type SortField } from './preferences'
 import { setMaxImagesPerNote } from './entitlements'
+import { signupSource } from './signupSource'
 
 const AUTH_URL = import.meta.env.DEV ? 'http://localhost:7071/api/auth' : '/api/auth'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
@@ -119,6 +120,7 @@ export async function register(
     wrappedDataKeyRec: await wrapDataKey(dataKey, recKeys.encKey),
     powChallenge: challenge,
     powNonce,
+    source: signupSource,
   })
   if (res.status === 409) {
     const body = await res.json().catch(() => ({}))
