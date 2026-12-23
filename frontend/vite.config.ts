@@ -58,8 +58,9 @@ export default defineConfig({
         // network instead of being answered with the app shell.
         navigateFallbackDenylist: [
           /^\/api/,
-          /^\/(private|encrypted|markdown|developer)-notes\/?$/,
-          /^\/notepad-with-password\/?$/,
+          // Matched against path + query, so allow for ?src=… of an ad link.
+          /^\/(private|encrypted|markdown|developer)-notes\/?(\?|$)/,
+          /^\/notepad-with-password\/?(\?|$)/,
         ],
       },
     }),
