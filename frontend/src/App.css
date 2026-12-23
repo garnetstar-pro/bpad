@@ -265,6 +265,11 @@ body {
   border-top: 1px dashed var(--hairline);
 }
 
+.auth-hint a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 .recovery-code {
   background: var(--ground);
   border: 1px dashed var(--ink-dim);

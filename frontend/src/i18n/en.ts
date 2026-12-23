@@ -98,6 +98,8 @@ export const en = {
     backToLogin: '← Back to login',
     loginHint: 'The key is derived in your browser and lives only in memory. Closing the tab logs you out.',
     registerHint: 'The password can’t be recovered from the server. After signup you get a recovery code — save it.',
+    privacyHint: 'What bpad stores about you and why:',
+    privacyLink: 'privacy policy',
     recoveryTitle: 'Your recovery code',
     recoveryWarn: '⚠ Write it down now. It’s shown only once. Without your password and this code, the notes are lost for good.',
     recoverySaved: 'I’ve saved the code safely',
@@ -187,7 +189,7 @@ export const en = {
     deleteWhat: 'This deletes your account, all your notes ({count}) and their images. It can’t be undone, not even by us.',
     deleteBackupFirst: 'Download a backup first',
     deleteStays:
-      'Messages you sent us as feedback are kept, with your username. Other devices where you logged in keep an encrypted copy of your notes until you clear bpad’s data there.',
+      'Messages you sent us as feedback are kept for up to 12 months, with your username. Other devices where you logged in keep an encrypted copy of your notes until you clear bpad’s data there.',
     deletePassword: 'Your password',
     deleteConfirm: 'Permanently delete account',
     deleteWorking: 'deleting…',
@@ -319,6 +321,7 @@ export const en = {
     seoEncrypted: 'Encryption',
     seoMarkdown: 'Markdown features',
     seoDev: 'For developers',
+    privacy: 'Privacy policy',
   },
   offline: {
     banner: 'Offline · read-only — changes can’t be saved',
