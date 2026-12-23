@@ -245,6 +245,22 @@ export const en = {
     waiting: 'Your note is waiting. It will be saved to your account, encrypted.',
     notSaved: 'The note you wrote before logging in isn’t saved yet.',
     retry: 'Try again',
+    help: 'Formatting',
+    helpIntro: 'Plain text is fine. To format it, type these marks and check the result in Preview.',
+    helpSample: {
+      heading: 'Shopping',
+      bold: 'important',
+      list: 'milk',
+      todo: 'call mum',
+      link: 'recipe',
+    },
+    helpResult: {
+      heading: 'heading',
+      bold: 'bold text',
+      list: 'list item',
+      todo: 'checkbox',
+      link: 'link',
+    },
   },
   landing: {
     accountDeleted: 'Your account was deleted.',
