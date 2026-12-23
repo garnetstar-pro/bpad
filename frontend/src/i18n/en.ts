@@ -234,6 +234,18 @@ export const en = {
     untagged: 'untagged',
     overLimit: '{count} tags on your account — free accounts get {limit}. Premium will lift this.',
   },
+  guest: {
+    label: 'Your note',
+    placeholder: 'Start writing…',
+    clear: 'Clear',
+    save: 'Save to a free account',
+    where: 'Only in this tab. Nothing has been sent. Closing or leaving the page deletes it.',
+    noImages: 'You can add images once the note is saved to your account.',
+    tooLong: 'This is too long for one note (about 45 KB). Shorten it to save it.',
+    waiting: 'Your note is waiting. It will be saved to your account, encrypted.',
+    notSaved: 'The note you wrote before logging in isn’t saved yet.',
+    retry: 'Try again',
+  },
   landing: {
     accountDeleted: 'Your account was deleted.',
     navFit: 'Is it for me?',
@@ -241,9 +253,12 @@ export const en = {
     login: 'Log in',
     h1: 'Your notes on any computer, readable only by you',
     intro:
-      'bpad is a private Markdown notebook that opens in any modern browser. Take notes in a lecture, find them at the library or at home. They are encrypted before they are sent, so even we can’t read them.',
+      'Start writing now, no account needed. Save the note to a free account and it is there on every computer and phone you use, encrypted so that even we can’t read it.',
     getStarted: 'Create a free account',
     heroNote: 'Open source. Nothing to install.',
+    compareHeading: 'What we can see of a saved note',
+    compareBody:
+      'Your browser encrypts every note before sending it. Our server gets only unreadable text, and the key stays with you.',
     compareYou: 'What you see',
     compareServer: 'What our server stores',
     compareLabel: 'Compare the readable note with what the server stores',

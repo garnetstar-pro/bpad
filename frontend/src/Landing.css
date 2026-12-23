@@ -82,8 +82,74 @@
   align-items: center;
   padding: 36px 0 72px;
 }
-.landing-hero h1 + p { font-size: 19px; color: #dfe8fa; margin: 20px 0 28px; max-width: 34em; }
+.landing-hero > div > h1 + p { font-size: 19px; color: #dfe8fa; margin: 20px 0 28px; max-width: 34em; }
 .landing-hero-note { font-size: 15px; color: #cfdbf3; margin-top: 16px; }
+
+/* Writing without an account. The variables recolour .markdown-body, which is
+   made for the dark app. */
+.guest {
+  --ground: #eaf0fb;
+  --hairline: #d3dbea;
+  --ink-dim: #4a5872;
+  --accent: #1b7f5f;
+  background: #fff;
+  color: var(--l-ink);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.guest-bar { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--hairline); }
+.guest-bar button {
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--l-soft);
+  font: 600 15px/1.4 var(--font);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.guest-bar button[aria-pressed='true'] { background: var(--ground); color: var(--l-ink); }
+.guest-bar button:disabled { opacity: 0.5; cursor: default; }
+.guest-bar .guest-clear { margin-left: auto; }
+.guest-page {
+  display: block;
+  width: 100%;
+  height: 300px;
+  overflow-y: auto;
+  border: none;
+  background: none;
+  color: inherit;
+  /* 16px or more, or iOS zooms in on focus. */
+  font: 17px/1.6 var(--font);
+  padding: 18px 20px;
+  resize: vertical;
+}
+.guest textarea::placeholder { color: #5f6d88; opacity: 1; }
+.landing .guest textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 3px #f2c14e; }
+.guest .markdown-body :is(h1, h2, h3, h4, h5, h6) { color: var(--l-ink); font-size: 20px; letter-spacing: 0; }
+.guest .markdown-body h1 { font-size: 25px; }
+.guest .markdown-body a { color: var(--accent); }
+.guest .markdown-body ul { list-style: disc; }
+.guest-message { background: #fdf1d3; padding: 10px 20px; font-size: 15px; }
+.guest-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--hairline);
+}
+.guest-foot p { color: var(--l-soft); font-size: 14px; line-height: 1.45; }
+
+.landing-proof-band { background: var(--l-navy); color: #eef2fa; }
+.landing-proof {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 56px;
+  align-items: center;
+}
+.landing-proof h2 + p { color: #cfdbf3; margin-top: 18px; max-width: 34em; }
+/* The ciphertext panel has the colour of this band. */
+.landing-proof .landing-compare { box-shadow: 0 0 0 1px #33415f; }
 
 /* Readable note vs. stored ciphertext */
 .landing-compare-ends {
@@ -231,7 +297,7 @@
 }
 
 @media (max-width: 860px) {
-  .landing-hero, .landing-pics, .landing-trust, .landing-fit, .landing-facts-three {
+  .landing-hero, .landing-proof, .landing-pics, .landing-trust, .landing-fit, .landing-facts-three {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
@@ -241,6 +307,8 @@
 @media (max-width: 600px) {
   .landing-wrap { padding-left: 18px; padding-right: 18px; }
   .landing-optional { display: none; }
+  .guest-page { height: 220px; }
+  .guest-foot { flex-direction: column; align-items: stretch; }
   .landing-facts { grid-template-columns: minmax(0, 1fr); }
   .landing-note, .landing-cipher > div { padding: 20px; }
   .landing-address { border-radius: 16px; }

@@ -265,6 +265,25 @@ body {
   border-top: 1px dashed var(--hairline);
 }
 
+.auth-note-waiting {
+  background: rgba(34, 177, 131, 0.12);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: var(--text-sm);
+  margin-bottom: 18px;
+}
+
+.guest-unsaved pre {
+  color: var(--ink);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 12em;
+  overflow-y: auto;
+  margin: 10px 0;
+}
+
 .auth-hint a {
   color: inherit;
   text-underline-offset: 3px;
