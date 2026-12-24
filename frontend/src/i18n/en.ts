@@ -10,6 +10,16 @@ export const en = {
     loading: 'loading…',
     untitled: '(untitled)',
   },
+  window: {
+    maximize: 'Maximize',
+    restore: 'Restore',
+  },
+  notepad: {
+    turnOn: 'notepad look',
+    turnOff: 'dark look',
+    title: 'Notes - bpad',
+    count: 'Notes: {count}',
+  },
   editor: {
     saveHint: 'or click “{label}”',
     cancelHint: 'cancel',
@@ -239,8 +249,6 @@ export const en = {
     placeholder: 'Start writing…',
     clear: 'Clear',
     windowTitle: 'Untitled - bpad',
-    maximize: 'Maximize',
-    restore: 'Restore',
     position: 'Ln {line}, Col {col}',
     length: 'Characters: {count}',
     unsaved: 'Not saved',

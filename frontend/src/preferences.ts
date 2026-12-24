@@ -8,6 +8,7 @@ import { storageFor } from './publicComputer'
 export type SortField = 'created' | 'modified'
 
 const sortKey = (u: string) => `bpad.pref.sort.${u}`
+const notepadKey = (u: string) => `bpad.pref.notepad.${u}`
 const autoLockKey = (u: string) => `bpad.pref.autolock.${u}`
 
 // Sentinel stored in localStorage for "never lock" (distinguishable from
@@ -64,5 +65,22 @@ export function setAutoLockPref(minutes: number | null): void {
     storageFor(u).setItem(autoLockKey(u), minutes === null ? NEVER_SENTINEL : String(minutes))
   } catch {
     /* quota / private mode – best-effort */
+  }
+}
+
+// Whether the notes view looks like a notepad window. Kept per device only.
+export function getNotepadPref(): boolean {
+  const u = getUsername()
+  return u !== null && storageFor(u).getItem(notepadKey(u)) === '1'
+}
+
+export function setNotepadPref(on: boolean): void {
+  const u = getUsername()
+  if (!u) return
+  try {
+    if (on) storageFor(u).setItem(notepadKey(u), '1')
+    else storageFor(u).removeItem(notepadKey(u))
+  } catch {
+    /* best-effort, as above */
   }
 }

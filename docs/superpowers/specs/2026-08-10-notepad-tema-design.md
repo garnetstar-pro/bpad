@@ -2,6 +2,10 @@
 
 Datum: 2026-08-10
 
+**Stav k 2026-12-24:** nepostaveno. Místo tématu pro celou aplikaci vznikl menší
+přepínač „notepad look“, který jako okno Notepadu (Windows 10) zobrazí jen výpis
+a detail poznámek (`Notepad.css`, `WindowTitle.tsx`). Volba se pamatuje v zařízení.
+
 ## Cíl
 
 Přidat druhé vizuální téma, které vypadá jako klasický Windows Notepad (éra
