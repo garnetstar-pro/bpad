@@ -21,7 +21,7 @@ const { setSession } = await import('./session')
 const key = new Uint8Array(32)
 
 const others = ['bpad.cache.notes.bob', 'bpad.draft.ann.lee.new']
-const own = ['bpad.cache.notes.ann', 'bpad.cache.auth.ann', 'bpad.draft.ann.new', 'bpad.pref.sort.ann']
+const own = ['bpad.cache.notes.ann', 'bpad.cache.auth.ann', 'bpad.draft.ann.new', 'bpad.pref.sort.ann', 'bpad.pref.notepad.ann']
 
 // Answers the salt request, then plays the given responses in order.
 function server(...replies: [status: number, body?: unknown][]) {

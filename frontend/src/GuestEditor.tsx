@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ClipboardEvent } from 'react'
 import ReactMarkdown from 'react-markdown'
-import BpadMark from './BpadMark'
+import WindowTitle from './WindowTitle'
+import { useMaximized } from './useMaximized'
 import { markdownComponents, markdownPlugins, bpadUrlTransform } from './markdown'
 import { useTranslation } from './i18n'
 import { canAutofocus } from './device'
@@ -25,8 +26,8 @@ export default function GuestEditor({ onSave }: { onSave: () => void }) {
   const [help, setHelp] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [caret, setCaret] = useState(0)
-  const [maximized, setMaximized] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const [maximized, setMaximized] = useMaximized(root, '.landing')
   const textarea = useRef<HTMLTextAreaElement>(null)
 
   // Ready to type, without scrolling the headline away on a small screen.
@@ -34,24 +35,14 @@ export default function GuestEditor({ onSave }: { onSave: () => void }) {
     if (canAutofocus()) textarea.current?.focus({ preventScroll: true })
   }, [])
 
-  // While the window covers the page, Escape restores it and the keyboard must
-  // not reach the links hidden underneath.
   useEffect(() => {
     if (!maximized) return
-    const covered: Element[] = []
-    for (let el: Element | null = root.current; el && !el.matches('.landing'); el = el.parentElement) {
-      covered.push(...Array.from(el.parentElement?.children ?? []).filter((c) => c !== el && !c.hasAttribute('inert')))
-    }
-    covered.forEach((el) => el.setAttribute('inert', ''))
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.isComposing) setMaximized(false)
     }
     window.addEventListener('keydown', onKey)
-    return () => {
-      covered.forEach((el) => el.removeAttribute('inert'))
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [maximized])
+    return () => window.removeEventListener('keydown', onKey)
+  }, [maximized, setMaximized])
 
   const before = text.slice(0, caret).split('\n')
 
@@ -78,32 +69,14 @@ export default function GuestEditor({ onSave }: { onSave: () => void }) {
   return (
     <div className={maximized ? 'guest guest-max' : 'guest'} ref={root}>
       <div className="guest-window">
-        <div className="guest-title">
-          <BpadMark size={18} />
-          <span className="guest-name">{text && '*'}{t('guest.windowTitle')}</span>
-          {/* Minimize and close are part of the picture: they never touch the
-              text, they only leave the maximized window. */}
-          <span className="guest-control" aria-hidden="true" onClick={() => setMaximized(false)}>
-            <svg viewBox="0 0 10 10"><path d="M0 5.5h10" /></svg>
-          </span>
-          <button
-            type="button"
-            className="guest-control"
-            aria-label={t(maximized ? 'guest.restore' : 'guest.maximize')}
-            title={t(maximized ? 'guest.restore' : 'guest.maximize')}
-            onClick={() => {
-              setMaximized(!maximized)
-              if (canAutofocus()) textarea.current?.focus({ preventScroll: true })
-            }}
-          >
-            <svg viewBox="0 0 10 10">
-              <path d={maximized ? 'M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2' : 'M.5.5h9v9h-9z'} />
-            </svg>
-          </button>
-          <span className="guest-control" aria-hidden="true" onClick={() => setMaximized(false)}>
-            <svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" /></svg>
-          </span>
-        </div>
+        <WindowTitle
+          title={(text && '*') + t('guest.windowTitle')}
+          maximized={maximized}
+          onMaximize={(on) => {
+            setMaximized(on)
+            if (canAutofocus()) textarea.current?.focus({ preventScroll: true })
+          }}
+        />
         <div className="guest-bar">
           <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>{t('editor.write')}</button>
           <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>{t('editor.preview')}</button>

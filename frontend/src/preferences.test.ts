@@ -19,6 +19,8 @@ vi.mock('./device', () => ({ isTouchPrimary: () => mockIsTouch }))
 import {
   getAutoLockPref,
   setAutoLockPref,
+  getNotepadPref,
+  setNotepadPref,
   deviceDefaultAutoLock,
 } from './preferences'
 
@@ -65,5 +67,15 @@ describe('setAutoLockPref', () => {
   it('persists null (never) as sentinel 0', () => {
     setAutoLockPref(null)
     expect(getAutoLockPref()).toBeNull()
+  })
+})
+
+describe('notepad look', () => {
+  it('is off until turned on, and can be turned off again', () => {
+    expect(getNotepadPref()).toBe(false)
+    setNotepadPref(true)
+    expect(getNotepadPref()).toBe(true)
+    setNotepadPref(false)
+    expect(getNotepadPref()).toBe(false)
   })
 })
