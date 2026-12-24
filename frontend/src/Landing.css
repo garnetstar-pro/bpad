@@ -85,31 +85,61 @@
 .landing-hero > div > h1 + p { font-size: 19px; color: #dfe8fa; margin: 20px 0 28px; max-width: 34em; }
 .landing-hero-note { font-size: 15px; color: #cfdbf3; margin-top: 16px; }
 
-/* Writing without an account. The variables recolour .markdown-body, which is
-   made for the dark app. */
+/* Writing without an account, in what looks like a plain desktop notepad. The
+   variables recolour .markdown-body, which is made for the dark app. */
 .guest {
-  --ground: #eaf0fb;
-  --hairline: #d3dbea;
-  --ink-dim: #4a5872;
-  --accent: #1b7f5f;
-  background: #fff;
-  color: var(--l-ink);
-  border-radius: 10px;
-  overflow: hidden;
+  --ground: #f0f0f0;
+  --hairline: #d7d7d7;
+  --ink-dim: #555;
+  --accent: #0b62b0;
+  --window-font: 'Segoe UI', var(--font);
 }
-.guest-bar { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--hairline); }
+.guest-window {
+  background: #fff;
+  color: #000;
+  border: 1px solid #0e1524;
+  box-shadow: 0 10px 28px rgb(6 14 34 / 0.45);
+}
+.guest-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding-left: 10px;
+  /* Like any window, the title is grey until you type in it. */
+  color: #6b6b6b;
+  font: 13px/1 var(--window-font);
+  user-select: none;
+}
+.guest-window:focus-within .guest-title { color: #000; }
+.guest-name { margin-right: auto; }
+.guest-control {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 32px;
+  margin-left: -8px; /* cancels the title's gap */
+  border: none;
+  background: none;
+  color: inherit;
+}
+.guest-control svg { width: 11px; height: 11px; overflow: visible; fill: none; stroke: currentColor; }
+button.guest-control { cursor: pointer; }
+.guest-max .guest-control:hover, button.guest-control:hover { background: #e5e5e5; }
+.landing .guest-control:focus-visible { outline: 2px solid #0b62b0; outline-offset: -2px; }
+.guest-bar { display: flex; padding: 0 2px; border-bottom: 1px solid var(--hairline); }
 .guest-bar button {
   border: none;
-  border-radius: 6px;
   background: none;
-  color: var(--l-soft);
-  font: 600 15px/1.4 var(--font);
-  padding: 8px 12px;
+  color: #000;
+  font: 14px/1.4 var(--window-font);
+  padding: 7px 11px;
   cursor: pointer;
 }
-.guest-bar button:is([aria-pressed='true'], [aria-expanded='true']) { background: var(--ground); color: var(--l-ink); }
-.guest-bar button:disabled { opacity: 0.5; cursor: default; }
-.guest-bar .guest-clear { margin-left: auto; }
+.guest-bar button:hover:enabled { background: #e5f3ff; }
+.guest-bar button:is([aria-pressed='true'], [aria-expanded='true']) { background: #cce8ff; }
+.guest-bar button:disabled { color: #6d6d6d; cursor: default; }
+.landing .guest-bar :focus-visible { outline: 2px solid #0b62b0; outline-offset: -2px; }
 .guest-page {
   display: block;
   width: 100%;
@@ -119,32 +149,58 @@
   background: none;
   color: inherit;
   /* 16px or more, or iOS zooms in on focus. */
-  font: 17px/1.6 var(--font);
-  padding: 18px 20px;
+  font: 16px/1.35 Consolas, 'Lucida Console', Menlo, ui-monospace, monospace;
+  padding: 4px 6px;
   resize: vertical;
 }
-.guest textarea::placeholder { color: #5f6d88; opacity: 1; }
-.landing .guest textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 3px #f2c14e; }
-.guest .markdown-body :is(h1, h2, h3, h4, h5, h6) { color: var(--l-ink); font-size: 20px; letter-spacing: 0; }
+.guest-page.markdown-body { font: 16px/1.5 var(--window-font); padding: 8px 12px; }
+.guest textarea::placeholder { color: #6b6b6b; opacity: 1; }
+.landing .guest textarea:focus-visible { outline: none; }
+.guest .markdown-body :is(h1, h2, h3, h4, h5, h6) { color: #000; font-size: 20px; letter-spacing: 0; }
 .guest .markdown-body h1 { font-size: 25px; }
 .guest .markdown-body a { color: var(--accent); }
 .guest .markdown-body ul { list-style: disc; }
-.guest-help { background: var(--ground); padding: 14px 20px; font-size: 15px; }
+.guest-help { border-top: 1px solid var(--hairline); padding: 12px; font-size: 15px; }
 .guest-help dl { margin-top: 10px; }
 .guest-help dl > div { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 3px 0; }
 .guest-help dt { flex: 0 0 200px; }
 .guest-help code { font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
-.guest-help dd { color: var(--l-soft); }
-.guest-message { background: #fdf1d3; padding: 10px 20px; font-size: 15px; }
+.guest-help dd { color: var(--ink-dim); }
+.guest-message { background: #fdf1d3; padding: 8px 12px; font-size: 15px; }
+.guest-status {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--hairline);
+  background: #f0f0f0;
+  font: 13px/24px var(--window-font);
+}
+.guest-status span { padding: 0 12px; border-left: 1px solid var(--hairline); white-space: nowrap; }
+.guest-status span:first-child { margin-right: auto; border: none; }
 .guest-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 20px;
-  border-top: 1px solid var(--hairline);
+  padding-top: 16px;
 }
-.guest-foot p { color: var(--l-soft); font-size: 14px; line-height: 1.45; }
+.guest-foot p { color: #dfe8fa; font-size: 14px; line-height: 1.45; }
+
+/* Maximized: the window covers the page, the save button stays below it. */
+html:has(.guest-max) { overflow: hidden; }
+.guest-max {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--l-blue);
+}
+.guest-max .guest-window { flex: 1; min-height: 0; display: flex; flex-direction: column; border: none; box-shadow: none; }
+.guest-max .guest-window > * { flex: none; }
+.guest-max .guest-window > .guest-page { flex: 1 1 0; min-height: 0; resize: none; }
+.guest-max .guest-help { max-height: 40%; overflow-y: auto; }
+.guest-max .guest-foot { padding: 10px 14px; }
 
 .landing-proof-band { background: var(--l-navy); color: #eef2fa; }
 .landing-proof {
