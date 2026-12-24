@@ -10,6 +10,16 @@ export const en = {
     loading: 'loading…',
     untitled: '(untitled)',
   },
+  window: {
+    maximize: 'Maximize',
+    restore: 'Restore',
+  },
+  notepad: {
+    turnOn: 'notepad look',
+    turnOff: 'dark look',
+    title: 'Notes - bpad',
+    count: 'Notes: {count}',
+  },
   editor: {
     saveHint: 'or click “{label}”',
     cancelHint: 'cancel',
@@ -238,6 +248,10 @@ export const en = {
     label: 'Your note',
     placeholder: 'Start writing…',
     clear: 'Clear',
+    windowTitle: 'Untitled - bpad',
+    position: 'Ln {line}, Col {col}',
+    length: 'Characters: {count}',
+    unsaved: 'Not saved',
     save: 'Save to a free account',
     where: 'Only in this tab. Nothing has been sent. Closing or leaving the page deletes it.',
     noImages: 'You can add images once the note is saved to your account.',

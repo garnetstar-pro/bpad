@@ -44,12 +44,14 @@ describe('someone else’s computer', () => {
     tab.remembered.rememberUser('ann')
     tab.prefs.setSortPref('modified')
     tab.prefs.setAutoLockPref(30)
+    tab.prefs.setNotepadPref(true)
     tab.limits.setMaxImagesPerNote(3)
 
     expect([...store.keys()]).toEqual([])
     expect(tab.cache.getCachedNotes('ann')).toEqual([note])
     expect(await tab.drafts.loadDraft('ann', key, 'new')).toEqual(draft)
     expect(tab.prefs.getSortPref()).toBe('modified')
+    expect(tab.prefs.getNotepadPref()).toBe(true)
     expect(tab.limits.getMaxImagesPerNote()).toBe(3)
   })
 

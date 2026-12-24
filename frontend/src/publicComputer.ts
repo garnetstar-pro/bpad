@@ -40,6 +40,7 @@ function ownsKey(username: string, key: string): boolean {
       `bpad.cache.auth.${username}`,
       `bpad.pref.sort.${username}`,
       `bpad.pref.autolock.${username}`,
+      `bpad.pref.notepad.${username}`,
       `bpad.limit.images.${username}`,
     ].includes(key)
   ) {

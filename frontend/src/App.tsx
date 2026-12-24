@@ -26,6 +26,7 @@ import Capture from './Capture'
 import ShareTarget from './ShareTarget'
 import KeyboardShortcuts from './KeyboardShortcuts'
 import Restore from './Restore'
+import { getNotepadPref, setNotepadPref } from './preferences'
 import GuestNoteSaver from './GuestNoteSaver'
 import LockScreen from './LockScreen'
 import './App.css'
@@ -48,6 +49,8 @@ function App() {
   // Who last unlocked the vault in this browser. Read once on mount; cleared
   // when the user asks to log in as someone else.
   const [remembered, setRemembered] = useState(getRememberedUser)
+
+  const [, refresh] = useState(0)
 
   useEffect(() => {
     isBiometricAvailable().then(setBioAvailable)
@@ -110,6 +113,10 @@ function App() {
   const showEnroll =
     !!username && canOfferBio && (forceEnroll || (!declinedBiometric() && !enrollDone))
 
+  const onNotes = location.pathname === '/' || location.pathname.startsWith('/notes/')
+  // Read on every render: it belongs to whoever is logged in now.
+  const notepad = getNotepadPref()
+
   return (
     <div className="app">
       <KeyboardShortcuts />
@@ -124,6 +131,18 @@ function App() {
         <div className="app-meta">
           <Link to="/account" className="app-user-link">{username}</Link>
           <Link to="/features" className="logout-link">{t('common.help')}</Link>
+          {onNotes && (
+            <button
+              className="logout-link"
+              onClick={() => {
+                setNotepadPref(!notepad)
+                refresh((n) => n + 1)
+              }}
+              type="button"
+            >
+              {t(notepad ? 'notepad.turnOff' : 'notepad.turnOn')}
+            </button>
+          )}
           {canOfferBio && (
             <button
               className="logout-link"
@@ -174,7 +193,7 @@ function App() {
       <GuestNoteSaver />
 
       <Routes>
-        <Route element={<NotesLayout />}>
+        <Route element={<NotesLayout notepad={notepad} />}>
           <Route path="/" element={<DetailPlaceholder />} />
           <Route path="/notes/:id" element={<NoteDetail />} />
         </Route>

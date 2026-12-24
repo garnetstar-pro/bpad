@@ -1,0 +1,110 @@
+/* The notes view as a desktop notepad window. Everything is scoped to .notepad,
+   which NotesLayout sets when the user turns the look on; the tokens recolour
+   the ordinary rules from App.css. */
+.notepad {
+  --ground: #f3f3f3;
+  --surface: #fff;
+  --surface-hover: #e5f3ff;
+  --ink: #000;
+  --ink-dim: #555;
+  --accent: #0b62b0;
+  --sky: #0b62b0;
+  --amber: #b27a00;
+  --danger: #b3261e;
+  --hairline: #d7d7d7;
+  --font: 'Segoe UI', -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-page: Consolas, 'Lucida Console', Menlo, ui-monospace, monospace;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font);
+  border: 1px solid #060b16;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+}
+.notepad.is-max {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  border: none;
+}
+html:has(.notepad.is-max) { overflow: hidden; }
+
+/* Windows has neither capitals nor round corners. */
+.notepad :is(button, a, .section-label, .capture-label, .title-label) { letter-spacing: 0; text-transform: none; }
+.notepad :is(button, input, .capture, .tag-chips, .tag-chip, .tag-pill, .tag-suggest, .error-banner, .draft-banner, .key-cap, .markdown-body pre, .markdown-body code, .note-image) {
+  border-radius: 0;
+}
+.notepad :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.notepad .capture textarea:focus-visible { outline: none; }
+
+/* The list */
+.notepad .list-pane { padding: 12px 0 0; }
+.notepad .list-pane > :not(.entries, .capture) { margin-left: 12px; margin-right: 12px; }
+.notepad .search-input { background: #fff; border-color: #8a8a8a; padding-top: 7px; padding-bottom: 7px; }
+.notepad .entries { gap: 6px; padding: 8px 12px 12px; background: #e9edf2; border-top: 1px solid var(--hairline); }
+.notepad .entries .empty-state { padding: 4px 0; }
+/* Tiles: the title, with the date and tags under it. */
+.notepad .entry { flex: none; background: #fff; border: 1px solid #c3cad4; }
+.notepad .entry:hover { background: var(--surface-hover); border-color: #7fb8e6; }
+.notepad .entry-main { flex-direction: column-reverse; align-items: stretch; gap: 2px; padding: 8px 12px; }
+.notepad .entry-body { flex: none; }
+.notepad .entry-stamp { display: flex; align-items: center; gap: 6px; }
+.notepad .entry-time { margin-top: 0; opacity: 1; }
+.notepad .entry-chevron { display: none; }
+.notepad .entry-image-flag { margin-top: 0; }
+.notepad .entry-title { font-size: 15px; font-weight: 600; }
+.notepad .entry .tag-pills { padding: 0 12px 8px; }
+
+/* The page */
+.notepad .detail-pane { padding: 12px 16px 20px; }
+.notepad .note-detail { background: none; border: none; padding: 0; }
+.notepad .note-detail :is(.note-detail-title, .markdown-body),
+.notepad .capture :is(textarea, .capture-preview) {
+  font-family: var(--font-page);
+}
+.notepad .note-detail .markdown-body { font-size: 16px; line-height: 1.45; }
+.notepad .markdown-body :is(h1, h2, h3, h4, h5, h6) { color: #000; }
+.notepad .markdown-body :is(pre, code) { font-family: var(--font-page); }
+.notepad .capture { background: none; border: none; border-bottom: 1px solid var(--hairline); padding: 0 0 12px; margin-bottom: 16px; }
+.notepad .list-pane .capture { padding: 0 12px 12px; }
+.notepad :is(.title-input, .tag-chips) { background: #fff; }
+.notepad .composer-bar { background: #fff; border: 1px solid #8a8a8a; padding: 7px 12px; }
+
+/* Controls */
+.notepad :is(.save-btn, .ghost-btn) { background: #e1e1e1; border: 1px solid #adadad; color: #000; font-weight: 400; padding: 6px 16px; }
+.notepad .save-btn { border-color: var(--accent); }
+.notepad :is(.save-btn, .ghost-btn):hover { background: #e5f1fb; border-color: var(--accent); }
+.notepad :is(.capture-tab, .sort-toggle button).is-active { color: #000; background: #cce8ff; }
+.notepad .capture-tab { padding: 4px 8px; border-bottom: none; }
+.notepad :is(.tag-pill, .tag-chip, .tag-bar-chip.is-active) { background: #e5f3ff; border-color: #99c9ef; color: #0a4f8f; }
+.notepad :is(.tag-pill, .tag-chip) { font-weight: 400; }
+.notepad .tag-bar-chip { font-weight: 400; }
+.notepad .draft-banner { background: #e5f3ff; }
+/* The lightbox stays dark. */
+.notepad .lightbox-close { color: #fff; }
+
+.notepad-status {
+  display: flex;
+  justify-content: flex-end;
+  position: sticky;
+  bottom: 0;
+  background: #f0f0f0;
+  border-top: 1px solid var(--hairline);
+  padding: 0 12px;
+  font-size: 13px;
+  line-height: 24px;
+}
+
+@media (min-width: 860px) {
+  .notepad.notes-layout {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 0;
+  }
+  .notepad.is-max { align-content: stretch; }
+  .notepad > :is(.window-title, .notepad-status) { grid-column: 1 / -1; }
+  /* Leaves room for the status bar at the bottom of the screen. */
+  .notepad.notes-layout .list-pane { max-height: calc(100dvh - 25px); }
+  .notepad .detail-pane { align-self: stretch; border-left: 1px solid var(--hairline); min-height: 420px; }
+  .notepad .entry.is-active { background: #cce8ff; border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+}

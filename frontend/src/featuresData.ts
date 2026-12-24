@@ -63,6 +63,10 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
         desc: 'On desktop, the note list stays pinned on the left while the open note fills the right. Each column scrolls independently.',
       },
       {
+        name: 'Notepad look',
+        desc: 'Click “notepad look” at the top of the page to see your notes in a plain white notepad window. “Dark look” switches back. Each device remembers its own choice.',
+      },
+      {
         name: 'Save a link in one move',
         desc: `Type "${host}/" in the address bar followed by any full URL and it instantly becomes a new note.`,
       },
