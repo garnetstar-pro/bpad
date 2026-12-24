@@ -41,19 +41,19 @@ html:has(.notepad.is-max) { overflow: hidden; }
 .notepad .list-pane { padding: 12px 0 0; }
 .notepad .list-pane > :not(.entries, .capture) { margin-left: 12px; margin-right: 12px; }
 .notepad .search-input { background: #fff; border-color: #8a8a8a; padding-top: 7px; padding-bottom: 7px; }
-.notepad .entries { gap: 0; border-top: 1px solid var(--hairline); }
-.notepad .entries .empty-state { padding: 12px; }
-.notepad .entry { background: none; border-left: none; }
-.notepad .entry:hover { background: var(--surface-hover); }
-.notepad .entry-main { padding: 6px 12px; gap: 12px; }
-.notepad .entry-stamp { display: flex; align-items: center; gap: 6px; min-width: 84px; }
-.notepad :is(.entry-time, .entry-chevron) { display: none; }
+.notepad .entries { gap: 6px; padding: 8px 12px 12px; background: #e9edf2; border-top: 1px solid var(--hairline); }
+.notepad .entries .empty-state { padding: 4px 0; }
+/* Tiles: the title, with the date and tags under it. */
+.notepad .entry { flex: none; background: #fff; border: 1px solid #c3cad4; }
+.notepad .entry:hover { background: var(--surface-hover); border-color: #7fb8e6; }
+.notepad .entry-main { flex-direction: column-reverse; align-items: stretch; gap: 2px; padding: 8px 12px; }
+.notepad .entry-body { flex: none; }
+.notepad .entry-stamp { display: flex; align-items: center; gap: 6px; }
+.notepad .entry-time { margin-top: 0; opacity: 1; }
+.notepad .entry-chevron { display: none; }
 .notepad .entry-image-flag { margin-top: 0; }
-.notepad .entry-title { font-size: 14px; font-weight: 400; }
-.notepad .entry .tag-pills { padding: 0 12px 7px; }
-@media (pointer: coarse) {
-  .notepad .entry-main { padding-top: 12px; padding-bottom: 12px; }
-}
+.notepad .entry-title { font-size: 15px; font-weight: 600; }
+.notepad .entry .tag-pills { padding: 0 12px 8px; }
 
 /* The page */
 .notepad .detail-pane { padding: 12px 16px 20px; }
@@ -106,5 +106,5 @@ html:has(.notepad.is-max) { overflow: hidden; }
   /* Leaves room for the status bar at the bottom of the screen. */
   .notepad.notes-layout .list-pane { max-height: calc(100dvh - 25px); }
   .notepad .detail-pane { align-self: stretch; border-left: 1px solid var(--hairline); min-height: 420px; }
-  .notepad .entry.is-active { background: #cce8ff; }
+  .notepad .entry.is-active { background: #cce8ff; border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 }
