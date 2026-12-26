@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import type { Note } from './types'
 import { getNote, updateNote, deleteNote } from './api'
@@ -9,6 +9,7 @@ import { isOfflineReadOnly } from './session'
 import Editor from './Editor'
 import { useTranslation, translate } from './i18n'
 import { TagPills } from './TagPills'
+import { tagFilterSearch } from './tags'
 import { toWhatsApp } from './whatsapp'
 import { noteSlot } from './draftStore'
 import { schedulePendingDelete } from './pendingDelete'
@@ -18,6 +19,9 @@ function NoteDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  // Back to the list as the user left it, filter included.
+  const listUrl = `/${tagFilterSearch(searchParams)}`
   const [note, setNote] = useState<Note | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -84,7 +88,7 @@ function NoteDetail() {
   const handleDelete = () => {
     if (!id || !note) return
     schedulePendingDelete(id, note.title, deleteNote)
-    navigate('/')
+    navigate(listUrl)
   }
 
   if (loading) return <div className="detail-page"><div className="empty-state">{t('common.loading')}</div></div>
@@ -92,14 +96,14 @@ function NoteDetail() {
     return (
       <div className="detail-page">
         <div className="error-banner">{error ?? t('notes.notFound')}</div>
-        <Link className="back-link" to="/">{t('notes.back')}</Link>
+        <Link className="back-link" to={listUrl}>{t('notes.back')}</Link>
       </div>
     )
   }
 
   return (
     <div className="detail-page">
-      <Link className="back-link" to="/">{t('notes.back')}</Link>
+      <Link className="back-link" to={listUrl}>{t('notes.back')}</Link>
 
       {editing ? (
         <Editor

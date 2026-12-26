@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeTag, normalizeTags, collectTags, filterByTags, distinctTagCount, FREE_TAG_LIMIT } from './tags'
+import { normalizeTag, normalizeTags, collectTags, filterByTags, distinctTagCount, FREE_TAG_LIMIT, tagFilterSearch } from './tags'
 import type { Note } from './types'
 
 const note = (id: string, tags: string[]): Note => ({
@@ -49,5 +49,18 @@ describe('distinctTagCount', () => {
     expect(distinctTagCount(['a', 'b'], ['b', 'c'])).toBe(3)
     expect(distinctTagCount([], ['x'])).toBe(1)
     expect(distinctTagCount(['a', 'b'], [])).toBe(2)
+  })
+})
+
+describe('tagFilterSearch', () => {
+  const search = (q: string) => tagFilterSearch(new URLSearchParams(q))
+
+  it('keeps the filter and nothing else', () => {
+    expect(search('tags=work,trip&new=1')).toBe('?tags=work%2Ctrip')
+    expect(search('untagged=1&src=ads1')).toBe('?untagged=1')
+  })
+
+  it('is empty without a filter', () => {
+    expect(search('new=1')).toBe('')
   })
 })
