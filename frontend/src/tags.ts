@@ -37,3 +37,16 @@ export function filterByTags(notes: Note[], selected: string[], untaggedOnly: bo
   if (selected.length === 0) return notes
   return notes.filter((n) => selected.every((tag) => n.tags.includes(tag)))
 }
+
+// The tag filter lives in the URL. This is the part of the query to carry along
+// when moving between the list and a note, so that the filter stays on; other
+// parameters (e.g. ?new=1) are one-off and must not travel.
+export function tagFilterSearch(params: URLSearchParams): string {
+  const kept = new URLSearchParams()
+  for (const key of ['tags', 'untagged']) {
+    const value = params.get(key)
+    if (value) kept.set(key, value)
+  }
+  const search = kept.toString()
+  return search && `?${search}`
+}

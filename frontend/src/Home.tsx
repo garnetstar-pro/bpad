@@ -3,7 +3,7 @@ import { Link, useMatch, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Note } from './types'
 import { getKnownTags, listNotes, listNotesCached, createNote } from './api'
 import { filterNotes } from './search'
-import { filterByTags, normalizeTag } from './tags'
+import { filterByTags, normalizeTag, tagFilterSearch } from './tags'
 import { isOfflineReadOnly } from './session'
 import Editor from './Editor'
 import { TagBar } from './TagBar'
@@ -38,6 +38,7 @@ function Home() {
   // Normalize (lowercase) so a filter is case-insensitive even from a hand-typed URL.
   const selected = (searchParams.get('tags') ?? '').split(',').map(normalizeTag).filter(Boolean)
   const untaggedOnly = searchParams.get('untagged') === '1'
+  const filterSearch = tagFilterSearch(searchParams)
 
   const setSelected = (next: string[]) => {
     const params = new URLSearchParams(searchParams)
@@ -186,8 +187,8 @@ function Home() {
       })
     )
       return
-    navigate(`/notes/${topId}`, { replace: true })
-  }, [wide, loading, topId, activeId, notes, navigate])
+    navigate(`/notes/${topId}${filterSearch}`, { replace: true })
+  }, [wide, loading, topId, activeId, notes, navigate, filterSearch])
 
   return (
     <>
@@ -285,7 +286,7 @@ function Home() {
         {filtered.map((note) => (
           <div className={`entry ${note.id === activeId ? 'is-active' : ''}`} key={note.id}>
             {/* The row is the note link; pills are siblings (no anchor-in-anchor). */}
-            <Link className="entry-main" to={`/notes/${note.id}`}>
+            <Link className="entry-main" to={`/notes/${note.id}${filterSearch}`}>
               <div className="entry-stamp">
                 <div className="entry-date">{new Date(note.created_at).toLocaleDateString()}</div>
                 <div className="entry-time">
